@@ -41,7 +41,7 @@ function ReelCard({ id, index, title, media, active, touch, dropClass, onSelect,
       <b>{index + 1}</b>
       <span>{title}</span>
       {touch && <span className={styles.grip} aria-hidden onPointerDown={(e) => controls.start(e)}>⠿</span>}
-      <button className={styles.remove} aria-label={`Take out ${title}`} title="Take out" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onRemove(); }}>×</button>
+      <button className={styles.remove} aria-label={`Take out ${title}`} title="Take out (Delete key)" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onRemove(); }}>×</button>
     </Reorder.Item>
   );
 }
@@ -78,15 +78,21 @@ export default function ReelOrderPicker({ reel, token, media }: { reel: Reel; to
   // Restore saved work, but only if it still holds exactly this reel's clips.
   useEffect(() => {
     try {
+      // Keep saved work when Jerami adds or removes clips: drop unknown ids, then put any new
+      // clip where the reel file has it (end of the reel or the extras).
       const saved = JSON.parse(localStorage.getItem(key) ?? "null") as Lists | null;
-      const all = [...saved?.timeline ?? [], ...saved?.bench ?? [], ...saved?.trashed ?? []];
-      if (saved && all.length === titles.size && all.every((id) => titles.has(id)) && new Set(all).size === all.length) {
-        setLists(saved);
-        if (saved.timeline[0]) setCurrent(saved.timeline[0]);
+      if (saved) {
+        const seen = new Set<string>();
+        const keep = (ids: string[] = []) => ids.filter((id) => titles.has(id) && !seen.has(id) && seen.add(id));
+        const next: Lists = { timeline: keep(saved.timeline), bench: keep(saved.bench), trashed: keep(saved.trashed) };
+        next.timeline.push(...keep(reel.timeline.map((c) => c.id)));
+        next.bench.push(...keep(reel.bench.map((c) => c.id)));
+        setLists(next);
+        if (next.timeline[0]) setCurrent(next.timeline[0]);
       }
     } catch {}
     setReady(true);
-  }, [key, titles]);
+  }, [key, titles, reel]);
 
   // Save only after the restore above has run, so the start order never overwrites saved work.
   useEffect(() => {
@@ -105,6 +111,37 @@ export default function ReelOrderPicker({ reel, token, media }: { reel: Reel; to
 
   const spot = lists.timeline.indexOf(current);
   const video = useRef<HTMLVideoElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [asking, setAsking] = useState<string | null>(null);
+
+  // The native <dialog> gives a dimmed backdrop, Esc to close and trapped focus for free.
+  useEffect(() => {
+    const d = dialog.current;
+    if (!d) return;
+    if (asking && !d.open) d.showModal();
+    if (!asking && d.open) d.close();
+  }, [asking]);
+
+  function takeOut(to: "bench" | "trashed") {
+    if (!asking) return;
+    if (asking === current) { const i = lists.timeline.indexOf(asking); setCurrent(lists.timeline[i + 1] ?? lists.timeline[i - 1] ?? current); }
+    move(asking, to);
+    setAsking(null);
+  }
+
+  // Delete or Backspace on the selected reel play opens the take-out popup.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.key !== "Delete" && e.key !== "Backspace") || touring || asking || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (t instanceof HTMLElement && (t.isContentEditable || t.matches("textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=button])"))) return;
+      if (!lists.timeline.includes(current)) return;
+      e.preventDefault();
+      setAsking(current);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [touring, asking, current, lists.timeline]);
 
   // Space plays or pauses (and replays a finished clip). Shift+Space turns "play the next one" on or off.
   // Works wherever focus sits after a click (a card, a button, the checkbox, the video), so it
@@ -113,7 +150,7 @@ export default function ReelOrderPicker({ reel, token, media }: { reel: Reel; to
   // can't fire too and cancel ours out. Enter still presses buttons.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.code !== "Space" || touring || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.code !== "Space" || touring || asking || e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target;
       if (t instanceof HTMLElement && (t.isContentEditable || t.matches("textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=button])"))) return;
       const v = video.current;
@@ -133,7 +170,7 @@ export default function ReelOrderPicker({ reel, token, media }: { reel: Reel; to
     }
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [touring]);
+  }, [touring, asking]);
 
   function dropIndex(event: DragEvent) {
     const cards = [...(strip.current?.children ?? [])] as HTMLElement[];
@@ -180,7 +217,7 @@ export default function ReelOrderPicker({ reel, token, media }: { reel: Reel; to
         <section className={styles.player} aria-label="Selected play">
           <div className={styles.playerHead}>
             <h2>{spot >= 0 ? `${spot + 1}. ` : ""}{titles.get(current)}</h2>
-            {!touch && <span className={styles.keys}><kbd>Space</kbd> play or pause · <kbd>Shift</kbd>+<kbd>Space</kbd> keep playing on/off</span>}
+            {!touch && <span className={styles.keys}><kbd>Space</kbd> play or pause · <kbd>Shift</kbd>+<kbd>Space</kbd> keep playing on/off · <kbd>Delete</kbd> take out</span>}
             <label className={styles.toggle}>
               <input type="checkbox" checked={playNext} onChange={(e) => setPlayNext(e.target.checked)} /> Play the next one when it ends
             </label>
@@ -261,12 +298,28 @@ export default function ReelOrderPicker({ reel, token, media }: { reel: Reel; to
               touch={touch}
               dropClass={dropAt === i ? styles.dropBefore : dropAt === lists.timeline.length && i === lists.timeline.length - 1 ? styles.dropAfter : ""}
               onSelect={() => { setCurrent(id); if (!wide) window.scrollTo({ top: 0, behavior: "smooth" }); }}
-              onRemove={() => move(id, "bench")}
+              onRemove={() => setAsking(id)}
             />
           ))}
         </Reorder.Group>
         </motion.div>
       </section>
+      <dialog
+        ref={dialog}
+        className={styles.dialog}
+        aria-labelledby="take-out-title"
+        onClose={() => setAsking(null)}
+        onClick={(e) => { if (e.target === e.currentTarget) setAsking(null); }}
+        onKeyDown={(e) => { const k = e.key.toLowerCase(); if (k === "r") takeOut("bench"); if (k === "d") takeOut("trashed"); }}
+      >
+        <h2 id="take-out-title">Take out this play?</h2>
+        <p>{asking ? titles.get(asking) : ""}</p>
+        <div className={styles.dialogActions}>
+          <button autoFocus onClick={() => takeOut("bench")}>Move to more plays{!touch && <kbd>R</kbd>}</button>
+          <button className={styles.danger} onClick={() => takeOut("trashed")}>Delete{!touch && <kbd>D</kbd>}</button>
+          <button onClick={() => setAsking(null)}>Cancel{!touch && <kbd>Esc</kbd>}</button>
+        </div>
+      </dialog>
       {touring && <Tour steps={tourSteps} onClose={closeTour} />}
       <div className={styles.bottomBar}>
         <button data-tour="send" className={styles.send} onClick={send} disabled={status === "sending" || lists.timeline.length === 0}>

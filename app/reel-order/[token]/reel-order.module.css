@@ -142,3 +142,14 @@
   .film, .panel { padding: 16px 24px; }
   .video { max-height: 56vh; }
 }
+
+/* Take-out popup (native <dialog>). */
+.dialog { margin: auto; width: min(420px, calc(100vw - 32px)); padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: inherit; }
+.dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+.dialog h2 { font-size: 18px; font-weight: 600; }
+.dialog p { margin: 6px 0 16px; color: var(--muted); }
+.dialogActions { display: flex; flex-direction: column; gap: 8px; }
+.dialogActions button { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.dialogActions button:hover, .dialogActions button:focus-visible { border-color: var(--muted); }
+.dialogActions .danger { color: var(--accent); }
+.dialogActions kbd { font: inherit; font-size: 12px; color: var(--muted); padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px; }
