@@ -28,6 +28,7 @@ Lane rules live in [operations](../operations/README.md).
 | `/studio` | Studio project list | Public. Opens without a private link or browser session. Project management stays guarded. |
 | `/video-inquiry` | Client footage intake for test edits and bundles | Public form. |
 | `/recruiting-highlights` | Athlete highlight-reel offer page | Public page. |
+| `highlight-order.vercel.app/reel-order/TOKEN` | Parent picks the reel order and sends it | Its own address. It serves only this page; every other path is a 404, so parents never reach the editing site. Old `/reel-order/` links here forward to it. Clips and `reel.json` live in the public `reel-orders` bucket. |
 | `/decision-maps`, `/decision-maps/review/ID` | Dated decision maps and video review pages | Public by link. |
 
 ## AI Consulting
