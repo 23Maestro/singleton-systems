@@ -87,6 +87,14 @@ export default function ReelOrderPicker({ reel, token, media }: { reel: Reel; to
         const next: Lists = { timeline: keep(saved.timeline), bench: keep(saved.bench), trashed: keep(saved.trashed) };
         next.timeline.push(...keep(reel.timeline.map((c) => c.id)));
         next.bench.push(...keep(reel.bench.map((c) => c.id)));
+        // Jerami can move an extra to the end of everyone's reel once (reel.json moveToReel).
+        // The flag keeps it from coming back if the viewer later takes it out.
+        for (const id of reel.moveToReel ?? []) {
+          const flag = `${key}:moved:${id}`;
+          if (localStorage.getItem(flag)) continue;
+          if (next.bench.includes(id)) { next.bench = next.bench.filter((x) => x !== id); next.timeline.push(id); }
+          localStorage.setItem(flag, "1");
+        }
         setLists(next);
         if (next.timeline[0]) setCurrent(next.timeline[0]);
       }

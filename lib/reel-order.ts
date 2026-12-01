@@ -1,7 +1,7 @@
 // Parent reel-order picker. The reel lives in the public `reel-orders` bucket under an
 // unguessable token; the repo is public, so tokens never live in source.
 export type ReelClip = { id: string; title: string };
-export type Reel = { reel_id: string; athlete: string; timeline: ReelClip[]; bench: ReelClip[] };
+export type Reel = { reel_id: string; athlete: string; timeline: ReelClip[]; bench: ReelClip[]; moveToReel?: string[] };
 
 const TOKEN = /^[a-f0-9]{24}$/;
 
