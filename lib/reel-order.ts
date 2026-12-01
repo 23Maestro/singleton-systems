@@ -3,6 +3,9 @@
 export type ReelClip = { id: string; title: string };
 export type Reel = { reel_id: string; athlete: string; timeline: ReelClip[]; bench: ReelClip[]; moveToReel?: string[] };
 
+// The order page's own address. It serves nothing else (see proxy.ts).
+export const ORDER_HOST = "highlight-order.vercel.app";
+
 const TOKEN = /^[a-f0-9]{24}$/;
 
 export function reelMediaBase(token: string) {
