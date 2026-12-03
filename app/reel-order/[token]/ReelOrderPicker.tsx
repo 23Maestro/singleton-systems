@@ -2,11 +2,11 @@
 
 import { motion, Reorder, useDragControls } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent } from "react";
-import type { Reel } from "@/lib/reel-order";
+import { mergeOrder, type Reel, type ReelLists, type SharedOrder } from "@/lib/reel-order";
 import styles from "./reel-order.module.css";
 import Tour, { type TourStep } from "./Tour";
 
-type Lists = { timeline: string[]; bench: string[]; trashed: string[] };
+type Lists = ReelLists;
 
 // Desktop and iPad landscape get the filmstrip; iPad portrait and phones get a scrolling list.
 // Server render assumes desktop; the client corrects it on hydrate.
@@ -46,11 +46,11 @@ function ReelCard({ id, index, title, media, active, touch, dropClass, onSelect,
   );
 }
 
-export default function ReelOrderPicker({ reel, token, media }: { reel: Reel; token: string; media: string }) {
+export default function ReelOrderPicker({ reel, token, media, saved }: { reel: Reel; token: string; media: string; saved: SharedOrder | null }) {
   const titles = useMemo(() => new Map([...reel.timeline, ...reel.bench].map((clip) => [clip.id, clip.title])), [reel]);
-  const start: Lists = { timeline: reel.timeline.map((c) => c.id), bench: reel.bench.map((c) => c.id), trashed: [] };
-  const key = `reel-order:${token}`;
+  const [start] = useState<Lists>(() => mergeOrder(reel, saved));
   const [lists, setLists] = useState<Lists>(start);
+  const [saving, setSaving] = useState<"saved" | "saving" | "error">("saved");
   const [current, setCurrent] = useState(start.timeline[0]);
   const [playNext, setPlayNext] = useState(true);
   const [dropAt, setDropAt] = useState<number | null>(null);
@@ -59,7 +59,6 @@ export default function ReelOrderPicker({ reel, token, media }: { reel: Reel; to
   const wide = useMedia("(min-width: 1024px)", true);
   const touch = useMedia("(pointer: coarse)", false);
   const strip = useRef<HTMLUListElement>(null);
-  const [ready, setReady] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [touring, setTouring] = useState(false);
   const tourKey = "reel-order-tour-seen";
@@ -72,43 +71,47 @@ export default function ReelOrderPicker({ reel, token, media }: { reel: Reel; to
   const tourSteps: TourStep[] = [
     { target: "[data-tour=reel]", title: "Set the order", text: touch ? "Hold ⠿ on a play and drag it up or down. Tap a play to watch it." : "Drag a play left or right to move it. Click a play to watch it." },
     { target: "[data-tour=add]", title: "Add more plays", text: "More plays are here. Open it to add one to your reel or trash it." },
-    { target: "[data-tour=send]", title: "Send it to Jerami", text: "Press this when the order looks right. Your work saves on this device until then." },
+    { target: "[data-tour=send]", title: "Send it to Jerami", text: "Every move saves for everyone with this link. Press this to tell Jerami it is done." },
   ];
 
-  // Restore saved work, but only if it still holds exactly this reel's clips.
+  // One shared order: every move saves for everyone with the link (last save wins), and
+  // an open page picks up other people's saves every 10 s and when it comes back into view.
+  const savedJson = useRef(JSON.stringify(start));
+  const lastLocal = useRef(0);
   useEffect(() => {
-    try {
-      // Keep saved work when Jerami adds or removes clips: drop unknown ids, then put any new
-      // clip where the reel file has it (end of the reel or the extras).
-      const saved = JSON.parse(localStorage.getItem(key) ?? "null") as Lists | null;
-      if (saved) {
-        const seen = new Set<string>();
-        const keep = (ids: string[] = []) => ids.filter((id) => titles.has(id) && !seen.has(id) && seen.add(id));
-        const next: Lists = { timeline: keep(saved.timeline), bench: keep(saved.bench), trashed: keep(saved.trashed) };
-        next.timeline.push(...keep(reel.timeline.map((c) => c.id)));
-        next.bench.push(...keep(reel.bench.map((c) => c.id)));
-        // Jerami can move an extra to the end of everyone's reel once (reel.json moveToReel).
-        // The flag keeps it from coming back if the viewer later takes it out.
-        for (const id of reel.moveToReel ?? []) {
-          const flag = `${key}:moved:${id}`;
-          if (localStorage.getItem(flag)) continue;
-          if (next.bench.includes(id)) { next.bench = next.bench.filter((x) => x !== id); next.timeline.push(id); }
-          localStorage.setItem(flag, "1");
-        }
-        setLists(next);
-        if (next.timeline[0]) setCurrent(next.timeline[0]);
-      }
-    } catch {}
-    setReady(true);
-  }, [key, titles, reel]);
-
-  // Save only after the restore above has run, so the start order never overwrites saved work.
-  useEffect(() => {
-    if (!ready) return;
-    try { localStorage.setItem(key, JSON.stringify(lists)); } catch {}
+    const json = JSON.stringify(lists);
+    if (json === savedJson.current) return;
+    lastLocal.current = Date.now();
+    setSaving("saving");
     if (status === "sent") setStatus("idle");
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch("/api/reel-order", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, ...lists }) });
+        if (!response.ok) throw new Error();
+        savedJson.current = json;
+        setSaving("saved");
+      } catch { setSaving("error"); }
+    }, 600);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lists, key, ready]);
+  }, [lists, token]);
+
+  useEffect(() => {
+    async function pull() {
+      if (document.hidden || Date.now() - lastLocal.current < 5000) return;
+      try {
+        const { saved: latest } = await (await fetch(`/api/reel-order?token=${token}`, { cache: "no-store" })).json();
+        if (!latest || Date.now() - lastLocal.current < 5000) return;
+        const next = mergeOrder(reel, latest), json = JSON.stringify(next);
+        if (json === savedJson.current) return;
+        savedJson.current = json;
+        setLists(next);
+      } catch {}
+    }
+    const timer = setInterval(pull, 10000);
+    document.addEventListener("visibilitychange", pull);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", pull); };
+  }, [reel, token]);
 
   const move = (id: string, to: keyof Lists, index?: number) => setLists((prev) => {
     const next: Lists = { timeline: prev.timeline.filter((x) => x !== id), bench: prev.bench.filter((x) => x !== id), trashed: prev.trashed.filter((x) => x !== id) };
@@ -210,7 +213,8 @@ export default function ReelOrderPicker({ reel, token, media }: { reel: Reel; to
       <header className={styles.top}>
         <div>
           <h1>{reel.athlete} highlight order</h1>
-          <p>Drag the plays into the order you want. Press the button when it looks right.</p>
+          <p>Drag the plays into the order you want. Everyone with this link sees the same order.</p>
+          <p className={styles.saveState} role="status">{saving === "saving" ? "Saving…" : saving === "error" ? "Not saved. Check your connection." : "Saved for everyone ✓"}</p>
         </div>
         <div className={styles.topActions}>
           <button onClick={() => setTouring(true)}>How it works</button>

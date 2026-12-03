@@ -68,7 +68,7 @@ Score the reviewers against Jerami's corrected names before trusting a new pass.
 Rich and the QB coach tested the order page in early December. 1 order came in on Dec 1 at 9:07 PM ET, likely from the coach. It moved only plays 1 to 11. Plays 12 to 37 stayed put, and none of the 7 new extras were added. Rich says long moves are hard: he wants plays 18 and 20, the Super Bowl plays, near the top.
 
 1. **Type a spot number.** Each play gets a number box. Tap it, type 3, and the play jumps there. Dragging stays for short moves.
-2. **One shared order.** Start everyone from the newest sent order and show "Last sent Dec 1 at 9:07 PM". Today each device keeps its own copy, so Rich never saw the coach's order.
+2. **One shared order.** Done Dec 3. Every move saves for everyone with the link, and open pages update every 10 seconds. It started from the Dec 1 order. The file is `order.json` beside `reel.json`.
 3. **Say who sent it.** Add a short name box to the send button, so each order shows "Coach" or "Rich".
 
 Go over these with Rich on a live call before building them.

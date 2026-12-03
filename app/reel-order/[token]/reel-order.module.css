@@ -25,6 +25,7 @@
 .notice { background: #1f3a2c; }
 .error { background: #4a2020; }
 
+.saveState { font-size: 14px; color: var(--muted); }
 .topActions { display: flex; align-items: center; gap: 10px; }
 .main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
 .mainOpen { grid-template-columns: minmax(0, 1fr) 340px; }
