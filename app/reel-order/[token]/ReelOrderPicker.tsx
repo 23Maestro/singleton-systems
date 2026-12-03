@@ -291,7 +291,7 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
       >
         <div className={styles.filmHead}>
           <h2>Your reel <span>{lists.timeline.length} plays</span></h2>
-          <small>{touch ? "Hold ⠿ to drag. " : ""}Saved on this device</small>
+          <small>{touch ? "Hold ⠿ to drag." : ""}</small>
           <button data-tour="add" className={styles.addMore} aria-expanded={panelOpen} aria-controls="more-plays" onClick={() => setPanelOpen((open) => !open)}>
             {panelOpen ? "Hide more plays" : `+ Add more plays (${lists.bench.length})`}
           </button>
