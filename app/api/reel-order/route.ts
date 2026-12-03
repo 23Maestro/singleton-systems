@@ -18,14 +18,16 @@ export async function PUT(request: Request) {
   if (!reel) return Response.json({ error: "This link is not active." }, { status: 404, headers });
   const lists = checkLists(reel, body);
   if (!lists) return Response.json({ error: "The play list did not match. Refresh and try again." }, { status: 400, headers });
-  const savedAt = new Date().toISOString();
+  if (!Number.isSafeInteger(body.version) || body.version < 0) return Response.json({ error: "Refresh and try again." }, { status: 400, headers });
   try {
-    await saveSharedOrder(body.token, lists, savedAt);
+    const saved = await saveSharedOrder(body.token, lists, body.version);
+    // Someone saved first: send back the newest order so the page can show it.
+    if (!saved.ok) return Response.json({ saved: await loadSharedOrder(body.token) }, { status: 409, headers });
+    return Response.json({ version: saved.version, savedAt: saved.savedAt }, { headers });
   } catch (error) {
     console.error("reel-order shared save", error);
     return Response.json({ error: "We could not save. Check your connection." }, { status: 503, headers });
   }
-  return Response.json({ savedAt }, { headers });
 }
 
 export async function POST(request: Request) {

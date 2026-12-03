@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checkLists, checkOrder, mergeOrder } from "../lib/reel-order.ts";
+import { acceptPulled, checkLists, checkOrder, loadSharedOrder, mergeOrder, saveSharedOrder } from "../lib/reel-order.ts";
 
 const reel = { reel_id: "r", athlete: "A", timeline: [{ id: "A01", title: "a" }, { id: "A02", title: "b" }], bench: [{ id: "A03", title: "c" }] };
 
@@ -27,4 +27,62 @@ test("a shared save must hold every clip once", () => {
   assert.equal(checkLists(reel, { timeline: ["A01", "A01", "A02"], bench: ["A03"], trashed: [] }), null);
   assert.equal(checkLists(reel, { timeline: ["A01", "A02", "Z99"], bench: ["A03"], trashed: [] }), null);
   assert.equal(checkLists(reel, { timeline: ["A01", "A02", "A03"] }), null);
+});
+
+test("a duplicate that replaces a missing play is refused", () => {
+  assert.equal(checkLists(reel, { timeline: ["A01", "A01"], bench: ["A03"], trashed: [] }), null);
+});
+
+// Fake Supabase Storage: list, read, and create-only writes that refuse a taken name
+// with the real reply seen on Dec 4 (HTTP 400, code KeyAlreadyExists).
+function fakeStorage() {
+  const files = new Map();
+  process.env.SUPABASE_URL = "https://fake.supabase.co";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "k";
+  globalThis.fetch = async (url, init = {}) => {
+    const path = decodeURIComponent(new URL(url).pathname.replace("/storage/v1/object/", ""));
+    if (path === "list/reel-orders") {
+      const { prefix } = JSON.parse(init.body);
+      const names = [...files.keys()].filter((k) => k.startsWith(`reel-orders/${prefix}`)).map((k) => k.slice(`reel-orders/${prefix}`.length)).sort().reverse();
+      return Response.json(names.slice(0, 1).map((name) => ({ name })));
+    }
+    if (init.method === "POST") {
+      if (files.has(path)) return Response.json({ statusCode: "409", error: "Duplicate", code: "KeyAlreadyExists" }, { status: 400 });
+      files.set(path, init.body);
+      return Response.json({ Key: path });
+    }
+    const body = files.get(path.replace("authenticated/", ""));
+    return body ? new Response(body) : new Response("not found", { status: 404 });
+  };
+}
+
+const token = "aaaaaaaaaaaaaaaaaaaaaaaa";
+const listsA = { timeline: ["A02", "A01"], bench: ["A03"], trashed: [] };
+const listsB = { timeline: ["A01", "A02"], bench: ["A03"], trashed: [] };
+
+test("each save becomes the next version", async () => {
+  fakeStorage();
+  assert.equal((await saveSharedOrder(token, listsA, 0)).version, 1);
+  const saved = await loadSharedOrder(token);
+  assert.equal(saved.version, 1);
+  assert.deepEqual(saved.timeline, ["A02", "A01"]);
+});
+
+test("a late save built on an old version cannot replace a newer one", async () => {
+  fakeStorage();
+  await saveSharedOrder(token, listsB, 0);            // version 1
+  assert.equal((await saveSharedOrder(token, listsA, 1)).version, 2); // newer move lands first
+  assert.deepEqual(await saveSharedOrder(token, listsB, 1), { ok: false }); // older one arrives late
+  const saved = await loadSharedOrder(token);
+  assert.equal(saved.version, 2);
+  assert.deepEqual(saved.timeline, ["A02", "A01"]);
+});
+
+test("the page takes a pulled order only when it is newer, nothing is unsaved and no play is being dragged", () => {
+  const fresh = { pulledVersion: 5, knownVersion: 4, unsaved: false, dragging: false };
+  assert.equal(acceptPulled(fresh), true);
+  assert.equal(acceptPulled({ ...fresh, pulledVersion: 4 }), false); // same age
+  assert.equal(acceptPulled({ ...fresh, pulledVersion: 3 }), false); // older
+  assert.equal(acceptPulled({ ...fresh, unsaved: true }), false);    // local move not saved yet
+  assert.equal(acceptPulled({ ...fresh, dragging: true }), false);   // mid-drag
 });

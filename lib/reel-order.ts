@@ -3,7 +3,7 @@
 export type ReelClip = { id: string; title: string };
 export type Reel = { reel_id: string; athlete: string; timeline: ReelClip[]; bench: ReelClip[] };
 export type ReelLists = { timeline: string[]; bench: string[]; trashed: string[] };
-export type SharedOrder = ReelLists & { savedAt: string };
+export type SharedOrder = ReelLists & { savedAt: string; version: number };
 
 // The order page's own address. It serves nothing else (see proxy.ts).
 export const ORDER_HOST = "highlight-order.vercel.app";
@@ -21,11 +21,14 @@ export async function loadReel(token: string): Promise<Reel | null> {
   return response.json();
 }
 
-// One shared order per reel. Each save is a new file, orders/<savedAt>.json; the newest name
-// wins. Overwriting one file read back stale copies for a while (Supabase "Standard Uploads"
-// docs: upload to a new path instead of overwriting), which made moves snap back.
-// The list call is a database query, so it always sees the newest file.
-// ponytail: 1 small file per save, never pruned; prune old ones if a reel gets thousands.
+// One shared order per reel. Each save is the next version, orders/v000001.json, v000002 …,
+// written without overwrite: Supabase refuses a name that exists (KeyAlreadyExists), so only
+// 1 save can become each version and a late save built on an old version is refused
+// (Supabase "Standard Uploads"; optimistic concurrency, as in Cosmos DB If-Match).
+// The list call is a database query, so it always sees the newest file. Older saves were
+// named by time (orders/2026-…json); "v" sorts after digits, so versions win, and a timed
+// file reads as version 0.
+// ponytail: 1 small file per save, never pruned; 23M-496 prunes old ones.
 function storage(path: string, init: RequestInit = {}) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
   const headers = new Headers(init.headers);
@@ -41,13 +44,19 @@ export async function loadSharedOrder(token: string): Promise<SharedOrder | null
   const [newest] = list.ok ? await list.json() : [];
   if (!newest?.name) return null;
   const file = await storage(`authenticated/reel-orders/${token}/orders/${newest.name}`);
-  return file.ok ? file.json() : null;
+  if (!file.ok) return null;
+  return { ...(await file.json()), version: Number(/^v(\d+)\.json$/.exec(newest.name)?.[1] ?? 0) };
 }
 
-export async function saveSharedOrder(token: string, lists: ReelLists, savedAt: string) {
-  const response = await storage(`reel-orders/${token}/orders/${savedAt}.json`, { method: "POST",
+// Save on top of `base`, the version this page last saw. Refused when someone saved first.
+export async function saveSharedOrder(token: string, lists: ReelLists, base: number): Promise<{ ok: true; version: number; savedAt: string } | { ok: false }> {
+  const version = base + 1, savedAt = new Date().toISOString();
+  const response = await storage(`reel-orders/${token}/orders/v${String(version).padStart(6, "0")}.json`, { method: "POST",
     headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...lists, savedAt }) });
-  if (!response.ok) throw new Error(`shared order save ${response.status} ${await response.text()}`);
+  const text = await response.text();
+  if (response.ok) return { ok: true, version, savedAt };
+  if (text.includes("KeyAlreadyExists")) return { ok: false };
+  throw new Error(`shared order save ${response.status} ${text}`);
 }
 
 // Fit a saved order to the current reel: drop unknown or repeated ids, then add any clip
@@ -73,13 +82,21 @@ export function checkOrder(reel: Reel, order: unknown, trashed: unknown) {
 }
 
 // A shared save must hold every clip of this reel exactly once across the 3 lists.
+// Check the raw lists: merging first would hide a duplicate that replaced a missing clip.
 export function checkLists(reel: Reel, value: unknown): ReelLists | null {
   const v = value as Partial<ReelLists> | null;
-  const merged = mergeOrder(reel, v);
-  const sent = [v?.timeline, v?.bench, v?.trashed];
-  if (!sent.every(Array.isArray)) return null;
-  const count = sent.reduce((n, ids) => n + (ids as unknown[]).length, 0);
-  const all = merged.timeline.length + merged.bench.length + merged.trashed.length;
-  return count === all && count === reel.timeline.length + reel.bench.length ? merged : null;
+  const lists = [v?.timeline, v?.bench, v?.trashed];
+  if (!lists.every(Array.isArray)) return null;
+  const ids = (lists as unknown[][]).flat();
+  const known = new Set([...reel.timeline, ...reel.bench].map((clip) => clip.id));
+  if (ids.length !== known.size || new Set(ids).size !== ids.length || !ids.every((id) => known.has(id as string))) return null;
+  return { timeline: v!.timeline as string[], bench: v!.bench as string[], trashed: v!.trashed as string[] };
 }
 
+
+// Take another viewer's order only when it is newer than the version this page has, the page
+// has no unsaved move, and no play is being dragged (hold it until the drop; dnd-kit's
+// "local during drag, persist on drop" pattern). Older or same-age reads never win.
+export function acceptPulled(s: { pulledVersion: number; knownVersion: number; unsaved: boolean; dragging: boolean }) {
+  return s.pulledVersion > s.knownVersion && !s.unsaved && !s.dragging;
+}

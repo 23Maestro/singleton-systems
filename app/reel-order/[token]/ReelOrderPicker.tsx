@@ -2,7 +2,7 @@
 
 import { motion, Reorder, useDragControls } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent } from "react";
-import { mergeOrder, type Reel, type ReelLists, type SharedOrder } from "@/lib/reel-order";
+import { acceptPulled, mergeOrder, type Reel, type ReelLists, type SharedOrder } from "@/lib/reel-order";
 import styles from "./reel-order.module.css";
 import Tour, { type TourStep } from "./Tour";
 
@@ -20,9 +20,9 @@ function useMedia(query: string, server: boolean) {
 
 // Touch screens drag by the grip only, so a swipe on the card still scrolls
 // (Motion docs: useDragControls + dragListener={false} + touch-action: none on the handle).
-function ReelCard({ id, index, title, media, active, touch, dropClass, onSelect, onRemove }: {
+function ReelCard({ id, index, title, media, active, touch, dropClass, onSelect, onRemove, onDragging }: {
   id: string; index: number; title?: string; media: string; active: boolean; touch: boolean; dropClass: string;
-  onSelect: () => void; onRemove: () => void;
+  onSelect: () => void; onRemove: () => void; onDragging: (on: boolean) => void;
 }) {
   const controls = useDragControls();
   const dragged = useRef(false);
@@ -32,8 +32,8 @@ function ReelCard({ id, index, title, media, active, touch, dropClass, onSelect,
       className={`${styles.card} ${active ? styles.active : ""} ${dropClass}`}
       dragListener={!touch}
       dragControls={controls}
-      onDragStart={() => { dragged.current = true; }}
-      onDragEnd={() => { setTimeout(() => { dragged.current = false; }, 0); }}
+      onDragStart={() => { dragged.current = true; onDragging(true); }}
+      onDragEnd={() => { setTimeout(() => { dragged.current = false; }, 0); onDragging(false); }}
       onClick={() => { if (!dragged.current) onSelect(); }}
       whileDrag={{ scale: 1.04, zIndex: 5 }}
     >
@@ -74,55 +74,81 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
     { target: "[data-tour=send]", title: "Send it to Jerami", text: "Every move saves for everyone with this link. Press this to tell Jerami it is done." },
   ];
 
-  // One shared order: every move saves for everyone with the link (last save wins), and
-  // an open page picks up other people's saves every 10 s and when it comes back into view.
-  // A pulled order is applied only when it is newer than the last one this page saved or
-  // applied, and never over unsaved local moves; otherwise a late or stale read would put
-  // the old order back (TanStack Query "optimistic updates": cancel refetches while a
-  // mutation is pending; ignore responses older than the latest applied version).
+  // One shared order: every move saves for everyone with the link, and an open page picks up
+  // other people's saves every 10 s and when it comes back into view.
+  // Saves go 1 at a time, each built on the version this page last saw; the server refuses a
+  // save when someone else saved first (23M-494). Pulled orders apply only through
+  // acceptPulled: newer, nothing unsaved, no drag under way (23M-495).
   const savedJson = useRef(JSON.stringify(start));
-  const known = useRef(saved?.savedAt ?? "");
+  const version = useRef(saved?.version ?? 0);
   const latestLists = useRef(lists);
   latestLists.current = lists;
+  const inFlight = useRef(false);
+  const dragging = useRef(false);
   const unsaved = () => JSON.stringify(latestLists.current) !== savedJson.current;
-  useEffect(() => {
-    const json = JSON.stringify(lists);
-    if (json === savedJson.current) return;
-    setSaving("saving");
-    if (status === "sent") setStatus("idle");
-    const timer = setTimeout(async () => {
-      try {
-        const response = await fetch("/api/reel-order", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, ...lists }) });
-        if (!response.ok) throw new Error();
-        const { savedAt } = await response.json();
-        if (savedAt > known.current) known.current = savedAt;
-        savedJson.current = json;
-        setSaving(unsaved() ? "saving" : "saved");
-      } catch {
-        setSaving("error");
-        setTimeout(() => setLists((l) => ({ ...l })), 3000); // retry: a new object re-runs this effect
-      }
-    }, 600);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lists, token]);
+
+  const adopt = useCallback((latest: SharedOrder) => {
+    version.current = latest.version;
+    const next = mergeOrder(reel, latest);
+    savedJson.current = JSON.stringify(next);
+    setLists(next);
+  }, [reel]);
+
+  const flush = useCallback(async () => {
+    if (inFlight.current || !unsaved()) return;
+    inFlight.current = true;
+    const snapshot = latestLists.current;
+    let retry = false;
+    try {
+      const response = await fetch("/api/reel-order", { method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, version: version.current, ...snapshot }) });
+      const body = await response.json().catch(() => ({}));
+      if (response.status === 409 && body.saved) {
+        adopt(body.saved);
+        setMessage("Someone else changed the order at the same time. Their order is showing now. Please make your last move again.");
+      } else if (response.ok) {
+        version.current = body.version;
+        savedJson.current = JSON.stringify(snapshot);
+      } else retry = true;
+    } catch { retry = true; }
+    inFlight.current = false;
+    if (retry) { setSaving("error"); setTimeout(() => void flush(), 3000); return; }
+    if (unsaved()) void flush(); else setSaving("saved");
+  }, [token, adopt]);
 
   useEffect(() => {
-    async function pull() {
-      if (document.hidden || unsaved()) return;
-      try {
-        const { saved: latest } = await (await fetch(`/api/reel-order?token=${token}`, { cache: "no-store" })).json();
-        if (!latest || unsaved() || !(latest.savedAt > known.current)) return;
-        known.current = latest.savedAt;
-        const next = mergeOrder(reel, latest);
-        savedJson.current = JSON.stringify(next);
-        setLists(next);
-      } catch {}
-    }
+    if (JSON.stringify(lists) === savedJson.current) return;
+    setSaving("saving");
+    if (status === "sent") setStatus("idle");
+    const timer = setTimeout(() => void flush(), 600);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lists, flush]);
+
+  const pull = useCallback(async () => {
+    if (document.hidden) return;
+    try {
+      const { saved: latest } = await (await fetch(`/api/reel-order?token=${token}`, { cache: "no-store" })).json();
+      if (latest && acceptPulled({ pulledVersion: latest.version, knownVersion: version.current, unsaved: unsaved() || inFlight.current, dragging: dragging.current })) adopt(latest);
+    } catch {}
+  }, [token, adopt]);
+
+  const setDragging = useCallback((on: boolean) => { dragging.current = on; if (!on) void pull(); }, [pull]);
+
+  useEffect(() => {
     const timer = setInterval(pull, 10000);
+    const htmlDragStart = () => { dragging.current = true; };
+    const htmlDragEnd = () => setDragging(false);
     document.addEventListener("visibilitychange", pull);
-    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", pull); };
-  }, [reel, token]);
+    document.addEventListener("dragstart", htmlDragStart);
+    document.addEventListener("dragend", htmlDragEnd);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", pull);
+      document.removeEventListener("dragstart", htmlDragStart);
+      document.removeEventListener("dragend", htmlDragEnd);
+    };
+  }, [pull, setDragging]);
 
   const move = (id: string, to: keyof Lists, index?: number) => setLists((prev) => {
     const next: Lists = { timeline: prev.timeline.filter((x) => x !== id), bench: prev.bench.filter((x) => x !== id), trashed: prev.trashed.filter((x) => x !== id) };
@@ -322,6 +348,7 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
               dropClass={dropAt === i ? styles.dropBefore : dropAt === lists.timeline.length && i === lists.timeline.length - 1 ? styles.dropAfter : ""}
               onSelect={() => { setCurrent(id); if (!wide) window.scrollTo({ top: 0, behavior: "smooth" }); }}
               onRemove={() => setAsking(id)}
+              onDragging={setDragging}
             />
           ))}
         </Reorder.Group>
