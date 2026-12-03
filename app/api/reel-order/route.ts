@@ -1,5 +1,5 @@
-import { checkLists, checkOrder, loadReel, loadSharedOrder, type Reel } from "@/lib/reel-order";
-import { supabaseRest, supabaseStorageUpload } from "@/lib/supabase-rest";
+import { checkLists, checkOrder, loadReel, loadSharedOrder, saveSharedOrder, type Reel } from "@/lib/reel-order";
+import { supabaseRest } from "@/lib/supabase-rest";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -7,8 +7,9 @@ const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollo
 
 // The shared order: everyone with the link reads and saves the same one. Last save wins.
 export async function GET(request: Request) {
-  const token = new URL(request.url).searchParams.get("token") ?? "";
-  return Response.json({ saved: await loadSharedOrder(token) }, { headers });
+  const reel = await loadReel(new URL(request.url).searchParams.get("token") ?? "");
+  if (!reel) return Response.json({ error: "This link is not active." }, { status: 404, headers });
+  return Response.json({ saved: await loadSharedOrder(new URL(request.url).searchParams.get("token") ?? "") }, { headers });
 }
 
 export async function PUT(request: Request) {
@@ -19,7 +20,7 @@ export async function PUT(request: Request) {
   if (!lists) return Response.json({ error: "The play list did not match. Refresh and try again." }, { status: 400, headers });
   const savedAt = new Date().toISOString();
   try {
-    await supabaseStorageUpload("reel-orders", `${body.token}/order.json`, new Blob([JSON.stringify({ ...lists, savedAt })]), "application/json");
+    await saveSharedOrder(body.token, lists, savedAt);
   } catch (error) {
     console.error("reel-order shared save", error);
     return Response.json({ error: "We could not save. Check your connection." }, { status: 503, headers });

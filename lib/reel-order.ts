@@ -21,14 +21,33 @@ export async function loadReel(token: string): Promise<Reel | null> {
   return response.json();
 }
 
-// One shared order per reel (order.json beside reel.json): every link sees the last save.
-// Read through the signed-in endpoint so the public CDN never serves a stale copy.
+// One shared order per reel. Each save is a new file, orders/<savedAt>.json; the newest name
+// wins. Overwriting one file read back stale copies for a while (Supabase "Standard Uploads"
+// docs: upload to a new path instead of overwriting), which made moves snap back.
+// The list call is a database query, so it always sees the newest file.
+// ponytail: 1 small file per save, never pruned; prune old ones if a reel gets thousands.
+function storage(path: string, init: RequestInit = {}) {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+  const headers = new Headers(init.headers);
+  headers.set("apikey", key);
+  headers.set("Authorization", `Bearer ${key}`);
+  return fetch(`${process.env.SUPABASE_URL?.replace(/\/$/, "")}/storage/v1/object/${path}`, { ...init, headers, cache: "no-store" });
+}
+
 export async function loadSharedOrder(token: string): Promise<SharedOrder | null> {
-  if (!TOKEN.test(token) || !process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const response = await fetch(`${process.env.SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/authenticated/reel-orders/${token}/order.json`,
-    { headers: { apikey: key, Authorization: `Bearer ${key}` }, cache: "no-store" });
-  return response.ok ? response.json() : null;
+  if (!TOKEN.test(token) || !process.env.SUPABASE_URL) return null;
+  const list = await storage("list/reel-orders", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prefix: `${token}/orders/`, limit: 1, sortBy: { column: "name", order: "desc" } }) });
+  const [newest] = list.ok ? await list.json() : [];
+  if (!newest?.name) return null;
+  const file = await storage(`authenticated/reel-orders/${token}/orders/${newest.name}`);
+  return file.ok ? file.json() : null;
+}
+
+export async function saveSharedOrder(token: string, lists: ReelLists, savedAt: string) {
+  const response = await storage(`reel-orders/${token}/orders/${savedAt}.json`, { method: "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...lists, savedAt }) });
+  if (!response.ok) throw new Error(`shared order save ${response.status} ${await response.text()}`);
 }
 
 // Fit a saved order to the current reel: drop unknown or repeated ids, then add any clip

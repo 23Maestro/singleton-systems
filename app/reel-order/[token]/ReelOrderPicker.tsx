@@ -76,21 +76,32 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
 
   // One shared order: every move saves for everyone with the link (last save wins), and
   // an open page picks up other people's saves every 10 s and when it comes back into view.
+  // A pulled order is applied only when it is newer than the last one this page saved or
+  // applied, and never over unsaved local moves; otherwise a late or stale read would put
+  // the old order back (TanStack Query "optimistic updates": cancel refetches while a
+  // mutation is pending; ignore responses older than the latest applied version).
   const savedJson = useRef(JSON.stringify(start));
-  const lastLocal = useRef(0);
+  const known = useRef(saved?.savedAt ?? "");
+  const latestLists = useRef(lists);
+  latestLists.current = lists;
+  const unsaved = () => JSON.stringify(latestLists.current) !== savedJson.current;
   useEffect(() => {
     const json = JSON.stringify(lists);
     if (json === savedJson.current) return;
-    lastLocal.current = Date.now();
     setSaving("saving");
     if (status === "sent") setStatus("idle");
     const timer = setTimeout(async () => {
       try {
         const response = await fetch("/api/reel-order", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, ...lists }) });
         if (!response.ok) throw new Error();
+        const { savedAt } = await response.json();
+        if (savedAt > known.current) known.current = savedAt;
         savedJson.current = json;
-        setSaving("saved");
-      } catch { setSaving("error"); }
+        setSaving(unsaved() ? "saving" : "saved");
+      } catch {
+        setSaving("error");
+        setTimeout(() => setLists((l) => ({ ...l })), 3000); // retry: a new object re-runs this effect
+      }
     }, 600);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -98,13 +109,13 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
 
   useEffect(() => {
     async function pull() {
-      if (document.hidden || Date.now() - lastLocal.current < 5000) return;
+      if (document.hidden || unsaved()) return;
       try {
         const { saved: latest } = await (await fetch(`/api/reel-order?token=${token}`, { cache: "no-store" })).json();
-        if (!latest || Date.now() - lastLocal.current < 5000) return;
-        const next = mergeOrder(reel, latest), json = JSON.stringify(next);
-        if (json === savedJson.current) return;
-        savedJson.current = json;
+        if (!latest || unsaved() || !(latest.savedAt > known.current)) return;
+        known.current = latest.savedAt;
+        const next = mergeOrder(reel, latest);
+        savedJson.current = JSON.stringify(next);
         setLists(next);
       } catch {}
     }
