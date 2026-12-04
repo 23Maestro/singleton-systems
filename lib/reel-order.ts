@@ -100,9 +100,9 @@ export function acceptPulled(s: { pulledVersion: number; knownVersion: number; u
   return s.pulledVersion > s.knownVersion && !s.unsaved && !s.dragging;
 }
 
-// What a key press does on the order page. ? opens or closes the shortcut box; Enter opens the
-// move box for the picked play. While a box or the tour is open, keys do nothing behind it.
-export type PageKey = "play" | "playNext" | "takeOut" | "help" | "move" | null;
+// What a key press does on the order page. Space plays or pauses, Enter jumps to the spot box
+// by the title, ? opens or closes the shortcut box. While the box or tour is open, keys rest.
+export type PageKey = "play" | "help" | "move" | null;
 export function pageKey(
   e: { key: string; code: string; shiftKey: boolean; metaKey: boolean; ctrlKey: boolean; altKey: boolean },
   s: { typing: boolean; busy: boolean; helpOpen: boolean; onButton?: boolean },
@@ -110,12 +110,11 @@ export function pageKey(
   if (e.metaKey || e.ctrlKey || e.altKey || s.typing) return null;
   if (e.key === "?") return s.busy ? null : "help";
   if (s.busy || s.helpOpen) return null;
-  if (e.code === "Space") return e.shiftKey ? "playNext" : "play";
-  if (e.key === "Enter") return s.onButton ? null : "move"; // a focused button keeps Enter
-  return e.key === "Delete" || e.key === "Backspace" ? "takeOut" : null;
+  if (e.code === "Space") return "play";
+  return e.key === "Enter" && !s.onButton ? "move" : null; // a focused button keeps Enter
 }
 
-// Typing a spot number on a play moves it there (1 = first). Numbers past either end go to
+// Typing a spot number in the box by the title moves the play there (1 = first). Numbers past either end go to
 // that end. Anything that is not a number, or the play's own spot, leaves the order alone.
 export function moveToSpot(order: string[], id: string, typed: string) {
   const from = order.indexOf(id), n = Number.parseInt(typed, 10);

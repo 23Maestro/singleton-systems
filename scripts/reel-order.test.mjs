@@ -87,12 +87,13 @@ test("the page takes a pulled order only when it is newer, nothing is unsaved an
   assert.equal(acceptPulled({ ...fresh, dragging: true }), false);   // mid-drag
 });
 
-test("page keys: ? opens the shortcut box, and Space or Delete do nothing while it is open", () => {
+test("page keys: Space plays, ? opens the shortcut box, Delete does nothing, and Space does nothing while the box is open", () => {
   const key = (k, extra = {}) => ({ key: k, code: k === " " ? "Space" : "", shiftKey: false, metaKey: false, ctrlKey: false, altKey: false, ...extra });
   const free = { typing: false, busy: false, helpOpen: false };
   assert.equal(pageKey(key(" "), free), "play");
-  assert.equal(pageKey(key(" ", { shiftKey: true }), free), "playNext");
-  assert.equal(pageKey(key("Delete"), free), "takeOut");
+  assert.equal(pageKey(key(" ", { shiftKey: true }), free), "play");
+  assert.equal(pageKey(key("Delete"), free), null);
+  assert.equal(pageKey(key("Backspace"), free), null);
   assert.equal(pageKey(key("?", { shiftKey: true }), free), "help");
   const open = { ...free, helpOpen: true };
   assert.equal(pageKey(key(" "), open), null);
