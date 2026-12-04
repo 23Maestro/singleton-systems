@@ -1,5 +1,13 @@
 # Lineups corrections by lane and condition
 
+## audio source
+
+Use the video's embedded audio for Lineups transcription, speech cues, timing
+checks, and graphic placement. Jerami confirmed this on December 2, 2026.
+Ignore the separately supplied audio file. Bind each transcript to the exact
+video and audio stream. If an episode used the separate audio file, replace
+its timing source before using its cues. Keep old receipts as history.
+
 ## team stadium backgrounds
 
 For new builds, use the selected team's canonical stadium photo in Figma and

@@ -1,0 +1,309 @@
+{
+ "sequence": "Manik Reel - Assembly 1",
+ "settings": "1920x1080, 30 fps",
+ "music": {
+  "file": "/Volumes/HomeSSD/Active Work/MANIK_SINGH/music/NEFFEX - I Won't Stop (No.199) [9-oVLU3-pfM].wav",
+  "note": "Song 48-58 s (soft) sits under growth; song 59 s (big section) lands on the hype start at 39 s. Second piece ends the song under the closing card."
+ },
+ "order": [
+  {
+   "n": 1,
+   "name": "Opening card",
+   "kind": "still",
+   "file": "/Volumes/HomeSSD/Active Work/MANIK_SINGH/premiere/graphics/opening-card.png",
+   "hold": 3.3,
+   "dribble": {
+    "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Pound dribble- garage- Work Ethic.mov",
+    "in": 0.15,
+    "out": 2.05,
+    "at": 0.9
+   }
+  },
+  {
+   "n": 2,
+   "name": "2023 title tip-off",
+   "kind": "clip",
+   "id": "M073",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Progression- Championship 2023/Tip Off 2023 Championship.MOV",
+   "full": 7.27,
+   "pick_in": 3.25,
+   "pick_note": "2023 championship tip-off, announcer names Manik",
+   "slow": null,
+   "caption": null
+  },
+  {
+   "n": 3,
+   "name": "Crossover",
+   "kind": "clip",
+   "id": "M054",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Manik Drive All the Way and Basket- Chapin 2025.MOV",
+   "full": 25.27,
+   "pick_in": 9.85,
+   "pick_note": "crossover in slow mo, a few dribbles, cut at 10 s on the timeline",
+   "slow": {
+    "at": 10.85,
+    "seconds": 1.5
+   },
+   "caption": null
+  },
+  {
+   "n": 4,
+   "name": "Fake, drive, floater (slow mo file)",
+   "kind": "clip",
+   "id": "M027",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Fake, Drive, Floater- Slo Mo pls-travel 2026-27.MOV",
+   "full": 22.53,
+   "pick_in": 14.5,
+   "pick_note": "catches at 14.5 s, fakes the defender, floater; ball through the net at 19.6 s; family asked for slow mo",
+   "slow": {
+    "at": 15,
+    "seconds": 1
+   },
+   "caption": null
+  },
+  {
+   "n": 5,
+   "name": "Pull-up 3",
+   "kind": "clip",
+   "id": "M005",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/3 Pointer -Travel 2026-27_2.MOV",
+   "full": 12.03,
+   "pick_in": 6.6,
+   "pick_note": "pull-up 3 at 8.25 s, ball through at ~9.5 s, ref signals 3 at 10.5-11 s",
+   "slow": null,
+   "caption": null
+  },
+  {
+   "n": 6,
+   "name": "And-one layup",
+   "kind": "clip",
+   "id": "M050",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Left-hand drive- Legacy.mov",
+   "full": 3.05,
+   "pick_in": null,
+   "pick_note": "and-one, 'Yes!'",
+   "slow": null,
+   "caption": null
+  },
+  {
+   "n": 7,
+   "name": "Corner 3, Go Manu chant",
+   "kind": "clip",
+   "id": "M019",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Corner 3-pointer- Travel 2025-26.MOV",
+   "full": 26,
+   "pick_in": 18.8,
+   "pick_note": "'Go Manu' 19.5 s, corner 3 release ~19.8 s, through the net ~21.4 s",
+   "slow": null,
+   "caption": null
+  },
+  {
+   "n": 8,
+   "name": "Rebound and outlet assist",
+   "kind": "clip",
+   "id": "M078",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Rebound Assist-Work Untold.MOV",
+   "full": 18.9,
+   "pick_in": null,
+   "pick_note": "rebound and outlet assist",
+   "slow": null,
+   "caption": null
+  },
+  {
+   "n": 9,
+   "name": "2023 elbow jumper",
+   "kind": "clip",
+   "id": "M065",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Progression- Championship 2023/Elbow Jumper Championship Game 2023.MOV",
+   "full": 15.71,
+   "pick_in": null,
+   "pick_note": "2023 jumper",
+   "slow": null,
+   "caption": "/Volumes/HomeSSD/Active Work/MANIK_SINGH/premiere/graphics/caption-2023-first-championship.png"
+  },
+  {
+   "n": 10,
+   "name": "2023 champs with coach",
+   "kind": "clip",
+   "id": "M063",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Progression- Championship 2023/Coach Saying Great to Coach 2023.MOV",
+   "full": 6,
+   "pick_in": null,
+   "pick_note": "MJBL champions shirt with coach",
+   "slow": null,
+   "caption": null
+  },
+  {
+   "n": 11,
+   "name": "Steal and pass ahead",
+   "kind": "clip",
+   "id": "M099",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Steal Assist- Travel 2026-27.mov",
+   "full": 39.21,
+   "pick_in": null,
+   "pick_note": "steal and pass ahead",
+   "slow": null,
+   "caption": null
+  },
+  {
+   "n": 12,
+   "name": "Rebound putback",
+   "kind": "clip",
+   "id": "M079",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Rebound Putback & Cheering- Travel 2026-27.MOV",
+   "full": 28.68,
+   "pick_in": null,
+   "pick_note": "rebound putback",
+   "slow": null,
+   "caption": null
+  },
+  {
+   "n": 13,
+   "name": "Spin move, fall-away layup (slow mo file)",
+   "kind": "clip",
+   "id": "M096",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Spin Move-Left hand lay up- slo mo pls.mov",
+   "full": 3.25,
+   "pick_in": 0,
+   "pick_note": "slow on the spin (0.9-1.5 s), normal speed for the shot; Sikh Hoops; family asked for slow mo",
+   "slow": {
+    "at": 0.9,
+    "seconds": 1.2
+   },
+   "caption": null
+  },
+  {
+   "n": 14,
+   "name": "Floater over a big",
+   "kind": "clip",
+   "id": "M031",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Floater put back- Work Untold.MOV",
+   "full": 19.8,
+   "pick_in": null,
+   "pick_note": "floater over taller defender",
+   "slow": null,
+   "caption": null
+  },
+  {
+   "n": 15,
+   "name": "Lefty layup and hug",
+   "kind": "clip",
+   "id": "M044",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Left Hand Drive- Travel 2025-26.MOV",
+   "full": 15.97,
+   "pick_in": null,
+   "pick_note": "left-hand layup, teammate hug",
+   "slow": null,
+   "caption": null
+  },
+  {
+   "n": 16,
+   "name": "Chapin rebound and drive",
+   "kind": "clip",
+   "id": "M022",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Drive and go through paint and score- Chapin 2026.MOV",
+   "full": 43.94,
+   "pick_in": null,
+   "pick_note": "Chapin rebound and drive",
+   "slow": null,
+   "caption": null
+  },
+  {
+   "n": 17,
+   "name": "Chapin and-one",
+   "kind": "clip",
+   "id": "M042",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Layup and one- Chapin 2026.mov",
+   "full": 15.57,
+   "pick_in": null,
+   "pick_note": "Chapin and-one",
+   "slow": null,
+   "caption": null
+  },
+  {
+   "n": 18,
+   "name": "Legacy wing 3",
+   "kind": "clip",
+   "id": "M009",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/3 point-Legacy.mov",
+   "full": 26.24,
+   "pick_in": null,
+   "pick_note": "Legacy wing 3",
+   "slow": null,
+   "caption": null
+  },
+  {
+   "n": 19,
+   "name": "Photo, dribbling up court",
+   "kind": "still",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Travel Bball Professional Photos 2026/DSC_9670.jpg",
+   "hold": 1.5,
+   "audio_over": null
+  },
+  {
+   "n": 20,
+   "name": "Photo, ready with the ball",
+   "kind": "still",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Travel Bball Professional Photos 2026/DSC_9718-1.jpg",
+   "hold": 1.5,
+   "audio_over": null
+  },
+  {
+   "n": 21,
+   "name": "Coach pep talk and team chant",
+   "kind": "clip",
+   "id": "M018",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Coach Pep Talk.MOV",
+   "full": 28.86,
+   "pick_in": 21.3,
+   "pick_note": "coach pep talk, team break",
+   "slow": null,
+   "caption": null
+  },
+  {
+   "n": 22,
+   "name": "Team photo, coach line",
+   "kind": "still",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Travel Bball Professional Photos 2026/DSC_0728.jpg",
+   "hold": 2.5,
+   "audio_over": {
+    "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Sikh Hoops 2025- July 2025/Coach Post Game Talk-No Excuse Standard & Alot Can Change in a Year- Sikh Games 2025.MOV",
+    "in": 40.45,
+    "out": 41.7,
+    "line": "A lot can change in a year."
+   }
+  },
+  {
+   "n": 23,
+   "name": "First-win interview",
+   "kind": "clip",
+   "id": "M060",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/Post-Game Interview.MOV",
+   "full": 24.05,
+   "pick_in": 13,
+   "pick_note": "'I love playing with all my friends.'",
+   "slow": null,
+   "caption": null
+  },
+  {
+   "n": 24,
+   "name": "Point guard drive",
+   "kind": "clip",
+   "id": "M103",
+   "file": "/Users/singleton23/Downloads/Basketball/Manik Must Include Bball Highlights/right hand driving layup- travel 2025-26.MOV",
+   "full": 16.5,
+   "pick_in": null,
+   "pick_note": "point-guard handle and drive, line: The next chapter begins",
+   "slow": null,
+   "caption": "/Volumes/HomeSSD/Active Work/MANIK_SINGH/premiere/graphics/caption-next-chapter-begins.png"
+  },
+  {
+   "n": 25,
+   "name": "Closing card",
+   "kind": "still",
+   "file": "/Volumes/HomeSSD/Active Work/MANIK_SINGH/premiere/graphics/closing-card.png",
+   "hold": 2,
+   "dribble": null
+  }
+ ]
+}

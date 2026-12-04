@@ -1,0 +1,309 @@
+{
+ "note": "Rough cut 2 plan. Song: NEFFEX I Won't Stop. Slow motion and Manik markers get finished in Premiere.",
+ "photos": [
+  {
+   "file": "Manik Travel Bball Professional Photos 2026/DSC_0378.jpg",
+   "shot": "free-throw stance, #34",
+   "use": "where he is now"
+  },
+  {
+   "file": "Manik Travel Bball Professional Photos 2026/DSC_9670.jpg",
+   "shot": "dribbling up court, #34",
+   "use": "where he is now"
+  },
+  {
+   "file": "Manik Travel Bball Professional Photos 2026/DSC_9718-1.jpg",
+   "shot": "crouched with the ball, crowd behind",
+   "use": "where he is now"
+  },
+  {
+   "file": "Manik Travel Bball Professional Photos 2026/DSC_0728.jpg",
+   "shot": "Monroe team photo with coaches",
+   "use": "team or close"
+  }
+ ],
+ "photos_note": "Jerami's picks, 2026-11-27. Use only the ones that fit the cut; not all are required.",
+ "songs": [
+  "I Won't Stop - NEFFEX (Copyright Free No.199; credit NEFFEX in the description)"
+ ],
+ "segments": [
+  {
+   "kind": "card",
+   "role": "open",
+   "name": "Opening card",
+   "dur": 3.3,
+   "audio_pre": {
+    "id": "M073",
+    "from": 0.6,
+    "fade_in": 1.8
+   },
+   "audio_dribble": {
+    "id": "M061",
+    "from": 0.15,
+    "to": 2.05,
+    "at": 0.9,
+    "note": "garage pound dribble, Manik; 5 clean bounces"
+   }
+  },
+  {
+   "kind": "clip",
+   "name": "2023 title tip-off",
+   "id": "M073",
+   "section": "open",
+   "year": 2023,
+   "dur": 2.7,
+   "tags": [
+    "tip-off"
+   ],
+   "text": "2023 championship tip-off, announcer names Manik",
+   "in": 3.25,
+   "voice": true
+  },
+  {
+   "kind": "clip",
+   "name": "Crossover",
+   "id": "M054",
+   "section": "current",
+   "year": 2025,
+   "dur": 4.0,
+   "slow": 1.5,
+   "text": "crossover in slow mo, a few dribbles, cut at 10 s on the timeline",
+   "slow_at": 10.85,
+   "in": 9.85
+  },
+  {
+   "kind": "clip",
+   "name": "Fake, drive, floater (slow mo file)",
+   "id": "M027",
+   "section": "current",
+   "year": 2026,
+   "dur": 6.1,
+   "in": 14.5,
+   "slow": 1,
+   "slow_at": 15.0,
+   "text": "catches at 14.5 s, fakes the defender, floater; ball through the net at 19.6 s; family asked for slow mo"
+  },
+  {
+   "kind": "clip",
+   "name": "Pull-up 3",
+   "id": "M005",
+   "section": "current",
+   "year": 2026,
+   "dur": 4.4,
+   "text": "pull-up 3 at 8.25 s, ball through at ~9.5 s, ref signals 3 at 10.5-11 s",
+   "in": 6.6
+  },
+  {
+   "kind": "clip",
+   "name": "And-one layup",
+   "id": "M050",
+   "section": "current",
+   "year": 2026,
+   "dur": 3,
+   "text": "and-one, 'Yes!'"
+  },
+  {
+   "kind": "clip",
+   "name": "Corner 3, Go Manu chant",
+   "id": "M019",
+   "section": "current",
+   "year": 2025,
+   "dur": 3.2,
+   "text": "'Go Manu' 19.5 s, corner 3 release ~19.8 s, through the net ~21.4 s",
+   "in": 18.8
+  },
+  {
+   "kind": "clip",
+   "name": "Rebound and outlet assist",
+   "id": "M078",
+   "section": "current",
+   "year": 2025,
+   "dur": 3,
+   "text": "rebound and outlet assist"
+  },
+  {
+   "kind": "clip",
+   "name": "2023 elbow jumper",
+   "id": "M065",
+   "section": "growth",
+   "year": 2023,
+   "dur": 4,
+   "tags": [
+    "championship-2023"
+   ],
+   "text": "2023 jumper",
+   "caption": "2023  |  FIRST CHAMPIONSHIP"
+  },
+  {
+   "kind": "clip",
+   "name": "2023 champs with coach",
+   "id": "M063",
+   "section": "growth",
+   "year": 2023,
+   "dur": 5,
+   "vertical": true,
+   "background": true,
+   "tags": [
+    "championship-2023"
+   ],
+   "text": "MJBL champions shirt with coach"
+  },
+  {
+   "kind": "clip",
+   "name": "Steal and pass ahead",
+   "id": "M099",
+   "section": "hype",
+   "year": 2026,
+   "dur": 5,
+   "text": "steal and pass ahead"
+  },
+  {
+   "kind": "clip",
+   "name": "Rebound putback",
+   "id": "M079",
+   "section": "hype",
+   "year": 2026,
+   "dur": 5,
+   "text": "rebound putback"
+  },
+  {
+   "kind": "clip",
+   "name": "Spin move, fall-away layup (slow mo file)",
+   "id": "M096",
+   "section": "hype",
+   "year": 2025,
+   "dur": 3.8,
+   "in": 0,
+   "slow": 1.2,
+   "slow_at": 0.9,
+   "text": "slow on the spin (0.9-1.5 s), normal speed for the shot; Sikh Hoops; family asked for slow mo"
+  },
+  {
+   "kind": "clip",
+   "name": "Floater over a big",
+   "id": "M031",
+   "section": "hype",
+   "year": 2025,
+   "dur": 3,
+   "text": "floater over taller defender"
+  },
+  {
+   "kind": "clip",
+   "name": "Lefty layup and hug",
+   "id": "M044",
+   "section": "hype",
+   "year": 2025,
+   "dur": 3,
+   "text": "left-hand layup, teammate hug"
+  },
+  {
+   "kind": "clip",
+   "name": "Chapin rebound and drive",
+   "id": "M022",
+   "section": "now",
+   "year": 2026,
+   "dur": 5,
+   "text": "Chapin rebound and drive"
+  },
+  {
+   "kind": "clip",
+   "name": "Chapin and-one",
+   "id": "M042",
+   "section": "now",
+   "year": 2026,
+   "dur": 4,
+   "text": "Chapin and-one"
+  },
+  {
+   "kind": "clip",
+   "name": "Legacy wing 3",
+   "id": "M009",
+   "section": "now",
+   "year": 2026,
+   "dur": 3,
+   "text": "Legacy wing 3"
+  },
+  {
+   "kind": "photo",
+   "name": "Photo, dribbling up court",
+   "file": "Manik Travel Bball Professional Photos 2026/DSC_9670.jpg",
+   "section": "now",
+   "dur": 1.5
+  },
+  {
+   "kind": "photo",
+   "name": "Photo, ready with the ball",
+   "file": "Manik Travel Bball Professional Photos 2026/DSC_9718-1.jpg",
+   "section": "now",
+   "dur": 1.5
+  },
+  {
+   "kind": "clip",
+   "name": "Coach pep talk and team chant",
+   "id": "M018",
+   "section": "now",
+   "year": 2025,
+   "dur": 6.4,
+   "vertical": true,
+   "background": true,
+   "text": "coach pep talk, team break",
+   "in": 21.3,
+   "voice": true
+  },
+  {
+   "kind": "photo",
+   "name": "Team photo, coach line",
+   "file": "Manik Travel Bball Professional Photos 2026/DSC_0728.jpg",
+   "section": "now",
+   "dur": 2.5,
+   "voice": true,
+   "audio_over": {
+    "id": "M086",
+    "from": 40.45,
+    "to": 41.7,
+    "at": 0.3
+   },
+   "note": "Coach: A lot can change in a year."
+  },
+  {
+   "kind": "clip",
+   "name": "First-win interview",
+   "id": "M060",
+   "in": 13.0,
+   "section": "next",
+   "year": 2026,
+   "dur": 5.6,
+   "vertical": true,
+   "background": true,
+   "text": "'I love playing with all my friends.'",
+   "voice": true
+  },
+  {
+   "kind": "clip",
+   "name": "Point guard drive",
+   "id": "M103",
+   "section": "next",
+   "year": 2025,
+   "dur": 4,
+   "text": "point-guard handle and drive, line: The next chapter begins",
+   "caption": "THE NEXT CHAPTER BEGINS",
+   "caption_at": 1.2
+  },
+  {
+   "kind": "card",
+   "role": "close",
+   "name": "Closing card",
+   "dur": 2
+  }
+ ],
+ "music": {
+  "file": "/Volumes/HomeSSD/Active Work/MANIK_SINGH/music/NEFFEX - I Won't Stop (No.199) [9-oVLU3-pfM].wav",
+  "start_at": 6.0,
+  "song_from": 26.3,
+  "seam_at": 74.8,
+  "song_from_after_seam": 163.8,
+  "gain": 0.45,
+  "duck_gain": 0.22,
+  "note": "Song 48-58 s (soft) sits under growth; song 59 s (big section) lands on the hype start at 39 s. Second piece ends the song under the closing card."
+ }
+}

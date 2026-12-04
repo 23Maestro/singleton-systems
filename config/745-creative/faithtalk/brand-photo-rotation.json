@@ -6,7 +6,7 @@
     4,
     5
   ],
-  "currentEpisode": 8,
+  "currentEpisode": 9,
   "exportHold": false,
   "photos": [
     {
@@ -57,8 +57,10 @@
       "sha256": "a26178c7f688780eae22e22a0a99fe30f4a8186e0d458ec9e8d47f6b97db6dd2",
       "eagleId": "MVSH8HT35E96D",
       "eaglePath": "/Volumes/HomeSSD/Content Editor.library/images/MVSH8HT35E96D.info/faithtalk-18.png",
-      "state": "available",
-      "evidence": "Present in supplied social pack; no use identified in reviewed Episode 4 and 5 brand cards. Check actual crop and earlier records before selection."
+      "state": "reserved",
+      "episode": 9,
+      "figmaImageHash": "77e43d47bb2db8b87648b553ca2c370fb76605cf",
+      "evidence": "Placed on Episode 9 Card 3 in both sizes on December 3, 2026. Figma frames 529:3364 and 529:3522. The Episode 5 portrait was removed from both Episode 9 cards. The email draft is unsent."
     },
     {
       "file": "Links/faithtalk-12.png",

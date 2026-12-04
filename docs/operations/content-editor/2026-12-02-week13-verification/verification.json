@@ -1,0 +1,78 @@
+{
+  "episodeId": "2026-12-01-nfl-week-13-power-rankings",
+  "date": "2026-12-02",
+  "receiver": {
+    "sourceText": "Roma Dumsay",
+    "displayName": "Rome Odunze",
+    "status": "identity-and-spelling-verified",
+    "evidence": [
+      "Jerami confirmed Rome; Odunze suggested by Jerami.",
+      "Official Bears player page: https://www.chicagobears.com/team/players-roster/rome-odunze/",
+      "Focused unprompted medium.en transcription of source MP3 540-567 seconds returned \"Roma doing today\", a phonetic ASR error consistent with Rome Odunze."
+    ],
+    "limit": "Source replay through ASR, not direct human listening. Raw Whisper text and word timing are preserved."
+  },
+  "alignment": {
+    "method": "ffmpeg decode both original audio streams to mono 8000-Hz PCM; cross-correlate 4-second MP3 windows against video within +/-0.5 seconds",
+    "videoTimeEqualsMp3TimePlusSeconds": 0.021375,
+    "sampleRate": 8000,
+    "offsetSamples": 171,
+    "windows": [
+      {
+        "mp3StartSeconds": 2,
+        "correlation": 0.9897225120047614,
+        "offsetSeconds": 0.021375
+      },
+      {
+        "mp3StartSeconds": 20,
+        "correlation": 0.9918114477125934,
+        "offsetSeconds": 0.021375
+      },
+      {
+        "mp3StartSeconds": 55,
+        "correlation": 0.9939234636203235,
+        "offsetSeconds": 0.021375
+      },
+      {
+        "mp3StartSeconds": 80,
+        "correlation": 0.993710264061968,
+        "offsetSeconds": 0.021375
+      },
+      {
+        "mp3StartSeconds": 300,
+        "correlation": 0.9895876066451705,
+        "offsetSeconds": 0.021375
+      },
+      {
+        "mp3StartSeconds": 540,
+        "correlation": 0.9901330812373026,
+        "offsetSeconds": 0.021375
+      },
+      {
+        "mp3StartSeconds": 700,
+        "correlation": 0.9904618352769702,
+        "offsetSeconds": 0.021375
+      }
+    ],
+    "limit": "No measured drift at these windows. Sample precision is 0.125 ms; this does not prove Whisper word-level timing accuracy.",
+    "status": "historical-only",
+    "supersededBy": "Video embedded audio replaces the supplied MP3 as timing source, per Jerami on 2026-12-02."
+  },
+  "transcriptSha256": "b11575f1afddde408a5e1a91877e0eb6e79e7474806b2211a676c2c60b8e4c72",
+  "discoveryPath": "/Volumes/HomeSSD/Generated/CATENA_MEDIA/previews/2026-12-02-week13-candidate-review/evidence/lane-discovery.json",
+  "discoverySha256": "c1f32b72322d57071b875050ec14e66dae62347fe2715d001d4570ea846e504d",
+  "nextStep": "Jerami reviews all 27 timed candidates and chooses keepers; then prepare the build list.",
+  "candidateCount": 27,
+  "coreCount": 20,
+  "alternateCount": 7,
+  "cueMapPath": "/Users/singleton23/Documents/Development/singleton-systems/config/lineups/episodes/2026-12-01-nfl-week-13-power-rankings/storyboard/candidate-cue-map.json",
+  "cueMapSha256": "ab9addbb5c83cd1fbda3e716831d843d386b8ddc2d8631e258897500ff95dc68",
+  "manimTiming": {
+    "result": "passed",
+    "validatorVersion": "0.19.0",
+    "sceneCount": 27,
+    "receiptPath": "/Volumes/HomeSSD/Generated/CATENA_MEDIA/previews/2026-12-02-week13-candidate-review/studio-source/storyboard/cue-proof-receipt.json",
+    "receiptSha256": "8082c846957a60a36cbad77a7bc7ffe8ad4b4a46f8c64b72492e5c1088101cea",
+    "scope": "Whisper cue match, scene-time math, 25 fps, and composition padding only."
+  }
+}

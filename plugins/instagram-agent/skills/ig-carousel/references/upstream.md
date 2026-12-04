@@ -50,15 +50,44 @@ LAST      CTA       one action. Save, comment a keyword, or follow. One.
   that is taller than it is wide, and the exact ratio has moved more than once.
   Build at 1080x1350 and keep the cover text well inside the middle, clear of
   the outer 120 pixels on every side, and the crop stops mattering.
-- **Number the slides** (3/8). Completion goes up when people can see the end.
+- **Show the swipe, not slide numbers.** Put a thin progress bar on the bottom
+  edge that grows each slide, and a swipe arrow (») bottom right on every
+  slide but the last.
 - **No slide is a paragraph.** If it cannot be said in 25 words, split it.
 - **The recap slide is the one people screenshot and send.** Sends are the
   strongest signal you can earn. Make it standalone and readable with no
   context.
-- **The handle on every slide**, small, bottom corner. Screenshots travel
-  without you.
+- **No handle on every slide.** Put the brand mark on the cover and last slide
+  only.
 - **Alt text on the cover at minimum.** It is read by screen readers and by
   Instagram.
+
+## Design rules
+
+Jerami approved these on 2026-12-02 after the Intent Solutions Basecamp Day 1
+carousel.
+
+- **Use the brand's own page color as the canvas.** If the site is yellow with
+  black text, the slides are too. Never flip it to a dark slide with brand-color
+  text.
+- **Use 3 text styles only.** A small heavy label in capitals, 1 big heavy
+  headline size and 1 regular body size. Big numbers are the only exception.
+- **Pair heavy with regular.** Headlines are heavy. Body text is regular weight.
+  Every line heavy tires the eye.
+- **Lock 1 grid.** The label and a rule sit at the same spot on every inside
+  slide. Content sits in 1 fixed zone below. The arrow and bar sit in the same
+  spot on every slide, the cover included.
+- **Put facts in boxes that look like the brand.** Copy the site's cards: same
+  fill, border and corner. Use 1 dark box per slide for the fix or the payoff.
+- **Give each slide 1 hero.** That is 1 big stat or 1 real prop. Props are real
+  CC0 drawings or cut-outs. Record the source and SHA-256 of each one.
+- **Photos on the cover and last slide only.** Pick a free, recognizable photo
+  tied to the post. Use a dark fade so the text reads.
+- **Pull type and color references first.** When a set looks off and nobody can
+  say why, gather 2 or 3 real carousels and the brand site. Compare them, then
+  fix.
+
+Client looks: [Intent Solutions](intent-solutions.md).
 
 ## Building the files
 

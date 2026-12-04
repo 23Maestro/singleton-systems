@@ -1,0 +1,22 @@
+{
+  "episodeId": "2026-12-01-nfl-week-13-power-rankings",
+  "status": "active-transcript-source",
+  "sourceVideoPath": "/Volumes/HomeSSD/Active Work/CATENA_MEDIA/source/2026-12-01-nfl-week-13-power-rankings/12-1 Wk 13 Power Rankings.mp4",
+  "sourceVideoSha256": "504d340a4cb6bd7af88cddf254f35626ca0a3f45f39fd9fc0f549f69951fb892",
+  "audioStreamIndex": 1,
+  "sourceAudioStartSeconds": 0.0,
+  "extractedAudioPath": "/Volumes/HomeSSD/Active Work/CATENA_MEDIA/audio/2026-12-01-nfl-week-13-power-rankings/video-source/video-audio.wav",
+  "extractedAudioSha256": "c86780d005883846ee4da1ad51424a400f7a4d2a81d7692d2dda076740daddb7",
+  "extraction": "ffmpeg -map 0:a:0 -ac 1 -ar 16000 -c:a pcm_s16le; full video, no trim or offset",
+  "transcriptPath": "/Volumes/HomeSSD/Active Work/CATENA_MEDIA/audio/2026-12-01-nfl-week-13-power-rankings/video-source/whisper.json",
+  "transcriptSha256": "b11575f1afddde408a5e1a91877e0eb6e79e7474806b2211a676c2c60b8e4c72",
+  "wordsPath": "/Volumes/HomeSSD/Active Work/CATENA_MEDIA/audio/2026-12-01-nfl-week-13-power-rankings/video-source/words.json",
+  "wordSourceCheck": "passed",
+  "videoTimeCorrectionSeconds": 0,
+  "suppliedAudioPolicy": "Ignore the separate MP3 for transcription, cues, validation, and editing.",
+  "candidateTimingStatus": "All 27 candidate scenes passed timing-only Manim checks against MP4 embedded-audio Whisper word times; no keeper or visual build has been approved.",
+  "candidateReviewPath": "/Volumes/HomeSSD/Generated/CATENA_MEDIA/previews/2026-12-02-week13-candidate-review/motion-candidate-review.md",
+  "nextStep": "Jerami reviews all 27 timed candidates and chooses keepers; then prepare the build list.",
+  "discoveryPath": "/Volumes/HomeSSD/Generated/CATENA_MEDIA/previews/2026-12-02-week13-candidate-review/evidence/lane-discovery.json",
+  "discoverySha256": "c1f32b72322d57071b875050ec14e66dae62347fe2715d001d4570ea846e504d"
+}

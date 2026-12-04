@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "episode": 8,
+  "airDate": "2026-11-30",
+  "airtime": "9:30 AM ET",
+  "watchUrl": "myfaithtalktv.com",
+  "scheduleBasis": "The social end card uses custom text in place of the date and airtime.",
+  "source": "/Volumes/HomeSSD/Active Work/FAITHTALK/source/episode-8-social/Faith Talk - Lower Your Bill Give More Bless Others.mp4",
+  "sourceSha256": "5164f99a860dc1e3c88cb243abfd2f37bd844181185ad4368dfb5960fa083a43",
+  "videoEndFrame": 969,
+  "audioEndSeconds": 32.332,
+  "cutEvidence": "Keep all 969 source frames and the full audio. Retain the baked captions.",
+  "outputDirectory": "/Volumes/HomeSSD/Active Work/FAITHTALK/renders/2026-11-23-episode-8-promos/social-lower-your-bill-v1",
+  "lastAllowedWords": "We'll see you next time.",
+  "instance": "episode-8-social-lower-your-bill",
+  "cardText": {
+    "TAGLINE": "ALL-NEW EPISODE",
+    "WEEKDAY": "FULL EPISODE",
+    "AIR_DATE": "LOWER YOUR BILL",
+    "AIRTIME": ""
+  }
+}
