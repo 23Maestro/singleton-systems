@@ -53,6 +53,11 @@
 .toggle { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); cursor: pointer; }
 .page .keysButton { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); background: transparent; }
 .keysButton kbd, .keyList kbd { font: inherit; font-size: 12px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px; }
+.moveForm { display: flex; gap: 8px; }
+.moveForm input { flex: 1; min-height: 44px; padding: 0 12px; font: inherit; font-size: 18px; color: #fff; background: #111; border: 1px solid var(--line); border-radius: 8px; }
+.moveForm input:focus { outline: 2px solid var(--accent); }
+.page .moveForm button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.moveForm kbd { font: inherit; font-size: 12px; color: var(--muted); padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px; }
 .keyList { margin: 12px 0 16px; }
 .keyList div { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .keyList dd { display: flex; gap: 4px; white-space: nowrap; }

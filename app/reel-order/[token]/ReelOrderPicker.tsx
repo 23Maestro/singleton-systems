@@ -63,7 +63,7 @@ const KEYS: [string[], string][] = [
   [["Delete"], "Take out the play you picked"],
   [["R"], "In the take-out box: move it to more plays"],
   [["D"], "In the take-out box: delete it"],
-  [["1", "Enter"], "Type a number on a play to move it"],
+  [["Enter"], "Move the play you picked: type a spot, then Enter"],
   [["?"], "Show this list"],
 ];
 
@@ -177,6 +177,13 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
   const dialog = useRef<HTMLDialogElement>(null);
   const [asking, setAsking] = useState<string | null>(null);
   const help = useRef<HTMLDialogElement>(null);
+  const moveBox = useRef<HTMLDialogElement>(null);
+  const [moving, setMoving] = useState<string | null>(null);
+  useEffect(() => {
+    const d = moveBox.current;
+    if (moving && d && !d.open) d.showModal();
+    if (!moving && d?.open) d.close();
+  }, [moving]);
   const [helpOpen, setHelpOpen] = useState(false);
   useEffect(() => {
     const d = help.current;
@@ -206,11 +213,13 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
     function onKey(e: KeyboardEvent) {
       const t = e.target;
       const typing = t instanceof HTMLElement && (t.isContentEditable || t.matches("textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=button])"));
-      const action = pageKey(e, { typing, busy: touring || !!asking, helpOpen });
+      const onButton = t instanceof HTMLElement && !!t.closest("button, a, summary");
+      const action = pageKey(e, { typing, onButton, busy: touring || !!asking || !!moving, helpOpen });
       if (!action) return;
       e.preventDefault();
       if (action === "help") { setHelpOpen((open) => !open); return; }
       if (action === "takeOut") { if (lists.timeline.includes(current)) setAsking(current); return; }
+      if (action === "move") { if (lists.timeline.includes(current)) setMoving(current); return; }
       e.stopPropagation();
       const v = video.current;
       if (!v || e.repeat) return;
@@ -221,7 +230,7 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
     }
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [touring, asking, helpOpen, current, lists.timeline]);
+  }, [touring, asking, moving, helpOpen, current, lists.timeline]);
 
   function dropIndex(event: DragEvent) {
     const cards = [...(strip.current?.children ?? [])] as HTMLElement[];
@@ -253,7 +262,7 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
       <header className={styles.top}>
         <div>
           <h1>{reel.athlete} highlight order</h1>
-          <p>Drag the plays into the order you want, or type a new number on a play.</p>
+          <p>Drag the plays into the order you want. Or pick a play, press Enter and type its new spot.</p>
           {saving === "error" && <p className={styles.saveState} role="status">Not saved. Check your connection.</p>}
         </div>
         <div className={styles.topActions}>
@@ -373,6 +382,28 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
           <button className={styles.danger} onClick={() => takeOut("trashed")}>Delete{!touch && <kbd>D</kbd>}</button>
           <button onClick={() => setAsking(null)}>Cancel{!touch && <kbd>Esc</kbd>}</button>
         </div>
+      </dialog>
+      <dialog
+        ref={moveBox}
+        className={styles.dialog}
+        aria-labelledby="move-title"
+        onClose={() => setMoving(null)}
+        onClick={(e) => { if (e.target === e.currentTarget) setMoving(null); }}
+      >
+        <h2 id="move-title">Move this play</h2>
+        <p>{moving ? `${titles.get(moving)} is at spot ${lists.timeline.indexOf(moving) + 1} of ${lists.timeline.length}.` : ""}</p>
+        <form
+          className={styles.moveForm}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const typed = String(new FormData(e.currentTarget).get("spot") ?? "");
+            if (moving) setLists((prev) => ({ ...prev, timeline: moveToSpot(prev.timeline, moving, typed) }));
+            setMoving(null);
+          }}
+        >
+          {moving && <input key={moving} name="spot" autoFocus inputMode="numeric" autoComplete="off" aria-label="New spot number" placeholder="Spot number" />}
+          <button type="submit">Move<kbd>Enter</kbd></button>
+        </form>
       </dialog>
       <dialog
         ref={help}

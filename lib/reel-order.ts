@@ -100,17 +100,18 @@ export function acceptPulled(s: { pulledVersion: number; knownVersion: number; u
   return s.pulledVersion > s.knownVersion && !s.unsaved && !s.dragging;
 }
 
-// What a key press does on the order page. ? opens or closes the shortcut box; while it (or
-// the tour, or the take-out box) is open, Space and Delete do nothing on the page behind it.
-export type PageKey = "play" | "playNext" | "takeOut" | "help" | null;
+// What a key press does on the order page. ? opens or closes the shortcut box; Enter opens the
+// move box for the picked play. While a box or the tour is open, keys do nothing behind it.
+export type PageKey = "play" | "playNext" | "takeOut" | "help" | "move" | null;
 export function pageKey(
   e: { key: string; code: string; shiftKey: boolean; metaKey: boolean; ctrlKey: boolean; altKey: boolean },
-  s: { typing: boolean; busy: boolean; helpOpen: boolean },
+  s: { typing: boolean; busy: boolean; helpOpen: boolean; onButton?: boolean },
 ): PageKey {
   if (e.metaKey || e.ctrlKey || e.altKey || s.typing) return null;
   if (e.key === "?") return s.busy ? null : "help";
   if (s.busy || s.helpOpen) return null;
   if (e.code === "Space") return e.shiftKey ? "playNext" : "play";
+  if (e.key === "Enter") return s.onButton ? null : "move"; // a focused button keeps Enter
   return e.key === "Delete" || e.key === "Backspace" ? "takeOut" : null;
 }
 
