@@ -99,3 +99,29 @@ export function checkLists(reel: Reel, value: unknown): ReelLists | null {
 export function acceptPulled(s: { pulledVersion: number; knownVersion: number; unsaved: boolean; dragging: boolean }) {
   return s.pulledVersion > s.knownVersion && !s.unsaved && !s.dragging;
 }
+
+// What a key press does on the order page. ? opens or closes the shortcut box; while it (or
+// the tour, or the take-out box) is open, Space and Delete do nothing on the page behind it.
+export type PageKey = "play" | "playNext" | "takeOut" | "help" | null;
+export function pageKey(
+  e: { key: string; code: string; shiftKey: boolean; metaKey: boolean; ctrlKey: boolean; altKey: boolean },
+  s: { typing: boolean; busy: boolean; helpOpen: boolean },
+): PageKey {
+  if (e.metaKey || e.ctrlKey || e.altKey || s.typing) return null;
+  if (e.key === "?") return s.busy ? null : "help";
+  if (s.busy || s.helpOpen) return null;
+  if (e.code === "Space") return e.shiftKey ? "playNext" : "play";
+  return e.key === "Delete" || e.key === "Backspace" ? "takeOut" : null;
+}
+
+// Typing a spot number on a play moves it there (1 = first). Numbers past either end go to
+// that end. Anything that is not a number, or the play's own spot, leaves the order alone.
+export function moveToSpot(order: string[], id: string, typed: string) {
+  const from = order.indexOf(id), n = Number.parseInt(typed, 10);
+  if (from < 0 || Number.isNaN(n)) return order;
+  const to = Math.min(Math.max(n, 1), order.length) - 1;
+  if (to === from) return order;
+  const next = order.filter((x) => x !== id);
+  next.splice(to, 0, id);
+  return next;
+}

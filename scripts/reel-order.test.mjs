@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { acceptPulled, checkLists, checkOrder, loadSharedOrder, mergeOrder, saveSharedOrder } from "../lib/reel-order.ts";
+import { acceptPulled, checkLists, checkOrder, loadSharedOrder, mergeOrder, saveSharedOrder, pageKey, moveToSpot } from "../lib/reel-order.ts";
 
 const reel = { reel_id: "r", athlete: "A", timeline: [{ id: "A01", title: "a" }, { id: "A02", title: "b" }], bench: [{ id: "A03", title: "c" }] };
 
@@ -85,4 +85,32 @@ test("the page takes a pulled order only when it is newer, nothing is unsaved an
   assert.equal(acceptPulled({ ...fresh, pulledVersion: 3 }), false); // older
   assert.equal(acceptPulled({ ...fresh, unsaved: true }), false);    // local move not saved yet
   assert.equal(acceptPulled({ ...fresh, dragging: true }), false);   // mid-drag
+});
+
+test("page keys: ? opens the shortcut box, and Space or Delete do nothing while it is open", () => {
+  const key = (k, extra = {}) => ({ key: k, code: k === " " ? "Space" : "", shiftKey: false, metaKey: false, ctrlKey: false, altKey: false, ...extra });
+  const free = { typing: false, busy: false, helpOpen: false };
+  assert.equal(pageKey(key(" "), free), "play");
+  assert.equal(pageKey(key(" ", { shiftKey: true }), free), "playNext");
+  assert.equal(pageKey(key("Delete"), free), "takeOut");
+  assert.equal(pageKey(key("?", { shiftKey: true }), free), "help");
+  const open = { ...free, helpOpen: true };
+  assert.equal(pageKey(key(" "), open), null);
+  assert.equal(pageKey(key("Delete"), open), null);
+  assert.equal(pageKey(key("?", { shiftKey: true }), open), "help");
+  assert.equal(pageKey(key("?"), { ...free, typing: true }), null);
+  assert.equal(pageKey(key("?"), { ...free, busy: true }), null);
+  assert.equal(pageKey(key(" ", { metaKey: true }), free), null);
+});
+
+test("typing a spot number moves the play there", () => {
+  const order = ["A", "B", "C", "D", "E"];
+  assert.deepEqual(moveToSpot(order, "E", "2"), ["A", "E", "B", "C", "D"]);
+  assert.deepEqual(moveToSpot(order, "A", "4"), ["B", "C", "D", "A", "E"]);
+  assert.deepEqual(moveToSpot(order, "B", "99"), ["A", "C", "D", "E", "B"]);
+  assert.deepEqual(moveToSpot(order, "C", "0"), ["C", "A", "B", "D", "E"]);
+  assert.equal(moveToSpot(order, "C", "abc"), order);
+  assert.equal(moveToSpot(order, "C", ""), order);
+  assert.equal(moveToSpot(order, "C", "3"), order);
+  assert.equal(moveToSpot(order, "Z", "1"), order);
 });
