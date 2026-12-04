@@ -137,17 +137,11 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
 
   useEffect(() => {
     const timer = setInterval(pull, 10000);
-    const htmlDragStart = () => { dragging.current = true; };
-    const htmlDragEnd = () => setDragging(false);
-    document.addEventListener("visibilitychange", pull);
-    document.addEventListener("dragstart", htmlDragStart);
-    document.addEventListener("dragend", htmlDragEnd);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", pull);
-      document.removeEventListener("dragstart", htmlDragStart);
-      document.removeEventListener("dragend", htmlDragEnd);
-    };
+    const ac = new AbortController(), signal = ac.signal;
+    document.addEventListener("visibilitychange", pull, { signal });
+    document.addEventListener("dragstart", () => { dragging.current = true; }, { signal });
+    document.addEventListener("dragend", () => setDragging(false), { signal });
+    return () => { clearInterval(timer); ac.abort(); };
   }, [pull, setDragging]);
 
   const move = (id: string, to: keyof Lists, index?: number) => setLists((prev) => {

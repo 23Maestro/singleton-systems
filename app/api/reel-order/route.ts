@@ -23,7 +23,7 @@ export async function PUT(request: Request) {
     const saved = await saveSharedOrder(body.token, lists, body.version);
     // Someone saved first: send back the newest order so the page can show it.
     if (!saved.ok) return Response.json({ saved: await loadSharedOrder(body.token) }, { status: 409, headers });
-    return Response.json({ version: saved.version, savedAt: saved.savedAt }, { headers });
+    return Response.json({ version: saved.version }, { headers });
   } catch (error) {
     console.error("reel-order shared save", error);
     return Response.json({ error: "We could not save. Check your connection." }, { status: 503, headers });

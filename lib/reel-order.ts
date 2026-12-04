@@ -49,12 +49,12 @@ export async function loadSharedOrder(token: string): Promise<SharedOrder | null
 }
 
 // Save on top of `base`, the version this page last saw. Refused when someone saved first.
-export async function saveSharedOrder(token: string, lists: ReelLists, base: number): Promise<{ ok: true; version: number; savedAt: string } | { ok: false }> {
+export async function saveSharedOrder(token: string, lists: ReelLists, base: number): Promise<{ ok: true; version: number } | { ok: false }> {
   const version = base + 1, savedAt = new Date().toISOString();
   const response = await storage(`reel-orders/${token}/orders/v${String(version).padStart(6, "0")}.json`, { method: "POST",
     headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...lists, savedAt }) });
   const text = await response.text();
-  if (response.ok) return { ok: true, version, savedAt };
+  if (response.ok) return { ok: true, version };
   if (text.includes("KeyAlreadyExists")) return { ok: false };
   throw new Error(`shared order save ${response.status} ${text}`);
 }
@@ -90,9 +90,8 @@ export function checkLists(reel: Reel, value: unknown): ReelLists | null {
   const ids = (lists as unknown[][]).flat();
   const known = new Set([...reel.timeline, ...reel.bench].map((clip) => clip.id));
   if (ids.length !== known.size || new Set(ids).size !== ids.length || !ids.every((id) => known.has(id as string))) return null;
-  return { timeline: v!.timeline as string[], bench: v!.bench as string[], trashed: v!.trashed as string[] };
+  return v as ReelLists;
 }
-
 
 // Take another viewer's order only when it is newer than the version this page has, the page
 // has no unsaved move, and no play is being dragged (hold it until the drop; dnd-kit's
