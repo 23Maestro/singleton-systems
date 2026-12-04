@@ -47,7 +47,7 @@ function ReelCard({ id, index, title, media, active, touch, onSelect, onDragging
 
 const KEYS: [string[], string][] = [
   [["Space"], "Play or pause"],
-  [["Enter"], "Move the play you picked: type its new spot, then Enter"],
+  [["Enter"], "In the number box by the title: move the play"],
   [["?"], "Show this list"],
 ];
 
@@ -148,7 +148,6 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
   const spot = lists.timeline.indexOf(current);
   const video = useRef<HTMLVideoElement>(null);
   const help = useRef<HTMLDialogElement>(null);
-  const spotBox = useRef<HTMLInputElement>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   useEffect(() => {
     const d = help.current;
@@ -158,17 +157,15 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
 
   // One key handler for the page; pageKey holds the rules. Space works wherever focus sits after
   // a click; only text boxes keep it for typing. We blur the focused control so its own Space
-  // click (fired on keyup) and the video's built-in toggle can't fire too. Enter still presses buttons.
+  // click (fired on keyup) and the video's built-in toggle can't fire too. Enter still presses buttons and confirms the spot box.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const t = e.target;
       const typing = t instanceof HTMLElement && (t.isContentEditable || t.matches("textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=button])"));
-      const onButton = t instanceof HTMLElement && !!t.closest("button, a, summary");
-      const action = pageKey(e, { typing, onButton, busy: touring, helpOpen });
+      const action = pageKey(e, { typing, busy: touring, helpOpen });
       if (!action) return;
       e.preventDefault();
       if (action === "help") { setHelpOpen((open) => !open); return; }
-      if (action === "move") { spotBox.current?.focus(); return; }
       e.stopPropagation();
       const v = video.current;
       if (!v || e.repeat) return;
@@ -220,10 +217,9 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
         <section className={styles.player} aria-label="Selected play">
           <div className={styles.playerHead}>
             <h2>
-              {/* The picked play's spot. Click it (or press Enter), type a new spot, press Enter. */}
+              {/* The picked play's spot. Click it, type a new spot, press Enter. */}
               {spot >= 0 && (
                 <input
-                  ref={spotBox}
                   data-tour="spot"
                   key={`${current}-${spot}`}
                   className={styles.titleSpot}

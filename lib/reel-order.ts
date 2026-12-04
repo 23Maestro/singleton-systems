@@ -100,18 +100,17 @@ export function acceptPulled(s: { pulledVersion: number; knownVersion: number; u
   return s.pulledVersion > s.knownVersion && !s.unsaved && !s.dragging;
 }
 
-// What a key press does on the order page. Space plays or pauses, Enter jumps to the spot box
-// by the title, ? opens or closes the shortcut box. While the box or tour is open, keys rest.
-export type PageKey = "play" | "help" | "move" | null;
+// What a key press does on the order page. Space plays or pauses, ? opens or closes the shortcut
+// box. While the box or tour is open, keys rest. Enter only confirms inside the spot box.
+export type PageKey = "play" | "help" | null;
 export function pageKey(
   e: { key: string; code: string; shiftKey: boolean; metaKey: boolean; ctrlKey: boolean; altKey: boolean },
-  s: { typing: boolean; busy: boolean; helpOpen: boolean; onButton?: boolean },
+  s: { typing: boolean; busy: boolean; helpOpen: boolean },
 ): PageKey {
   if (e.metaKey || e.ctrlKey || e.altKey || s.typing) return null;
   if (e.key === "?") return s.busy ? null : "help";
   if (s.busy || s.helpOpen) return null;
-  if (e.code === "Space") return "play";
-  return e.key === "Enter" && !s.onButton ? "move" : null; // a focused button keeps Enter
+  return e.code === "Space" ? "play" : null;
 }
 
 // Typing a spot number in the box by the title moves the play there (1 = first). Numbers past either end go to

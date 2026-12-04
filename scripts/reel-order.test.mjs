@@ -116,12 +116,7 @@ test("typing a spot number moves the play there", () => {
   assert.equal(moveToSpot(order, "Z", "1"), order);
 });
 
-test("Enter on a selected play opens the move box, but a focused button keeps Enter", () => {
+test("Enter does nothing on the page; it only confirms inside the spot box", () => {
   const key = (k) => ({ key: k, code: "", shiftKey: false, metaKey: false, ctrlKey: false, altKey: false });
-  const free = { typing: false, busy: false, helpOpen: false };
-  assert.equal(pageKey(key("Enter"), free), "move");
-  assert.equal(pageKey(key("Enter"), { ...free, onButton: true }), null);
-  assert.equal(pageKey(key("Enter"), { ...free, busy: true }), null);
-  assert.equal(pageKey(key("Enter"), { ...free, helpOpen: true }), null);
-  assert.equal(pageKey(key("Enter"), { ...free, typing: true }), null);
+  assert.equal(pageKey(key("Enter"), { typing: false, busy: false, helpOpen: false }), null);
 });
