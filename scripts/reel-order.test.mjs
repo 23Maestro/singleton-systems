@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { acceptPulled, checkLists, checkOrder, loadSharedOrder, mergeOrder, saveSharedOrder, pageKey, moveToSpot } from "../lib/reel-order.ts";
+import { acceptPulled, checkLists, checkOrder, loadSharedOrder, mergeOrder, saveSharedOrder, pageKey, moveToSpot, allIn } from "../lib/reel-order.ts";
 
 const reel = { reel_id: "r", athlete: "A", timeline: [{ id: "A01", title: "a" }, { id: "A02", title: "b" }], bench: [{ id: "A03", title: "c" }] };
 
@@ -119,4 +119,10 @@ test("typing a spot number moves the play there", () => {
 test("Enter does nothing on the page; it only confirms inside the spot box", () => {
   const key = (k) => ({ key: k, code: "", shiftKey: false, metaKey: false, ctrlKey: false, altKey: false });
   assert.equal(pageKey(key("Enter"), { typing: false, busy: false, helpOpen: false }), null);
+});
+
+test("every play goes in the reel: extra and trashed plays go at the end", () => {
+  assert.deepEqual(allIn({ timeline: ["A02", "A01"], bench: ["A03"], trashed: ["A04"] }), { timeline: ["A02", "A01", "A03", "A04"], bench: [], trashed: [] });
+  const done = { timeline: ["A01", "A02"], bench: [], trashed: [] };
+  assert.equal(allIn(done), done);
 });

@@ -124,3 +124,10 @@ export function moveToSpot(order: string[], id: string, typed: string) {
   next.splice(to, 0, id);
   return next;
 }
+
+// The page has no "more plays" list, so every play is in the reel: any extra or trashed play
+// goes at the end. An order that already has them all comes back unchanged.
+export function allIn(lists: ReelLists): ReelLists {
+  if (!lists.bench.length && !lists.trashed.length) return lists;
+  return { timeline: [...lists.timeline, ...lists.bench, ...lists.trashed], bench: [], trashed: [] };
+}

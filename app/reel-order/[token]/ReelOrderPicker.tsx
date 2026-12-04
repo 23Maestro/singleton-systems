@@ -2,7 +2,7 @@
 
 import { motion, Reorder, useDragControls } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { acceptPulled, mergeOrder, moveToSpot, pageKey, type Reel, type ReelLists, type SharedOrder } from "@/lib/reel-order";
+import { acceptPulled, allIn, mergeOrder, moveToSpot, pageKey, type Reel, type ReelLists, type SharedOrder } from "@/lib/reel-order";
 import styles from "./reel-order.module.css";
 import Tour, { type TourStep } from "./Tour";
 
@@ -53,7 +53,7 @@ const KEYS: [string[], string][] = [
 
 export default function ReelOrderPicker({ reel, token, media, saved }: { reel: Reel; token: string; media: string; saved: SharedOrder | null }) {
   const titles = useMemo(() => new Map([...reel.timeline, ...reel.bench].map((clip) => [clip.id, clip.title])), [reel]);
-  const [start] = useState<Lists>(() => mergeOrder(reel, saved));
+  const [start] = useState<Lists>(() => allIn(mergeOrder(reel, saved)));
   const [lists, setLists] = useState<Lists>(start);
   const [saving, setSaving] = useState<"saved" | "saving" | "error">("saved");
   const [current, setCurrent] = useState(start.timeline[0]);
@@ -92,7 +92,7 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
 
   const adopt = useCallback((latest: SharedOrder) => {
     version.current = latest.version;
-    const next = mergeOrder(reel, latest);
+    const next = allIn(mergeOrder(reel, latest));
     savedJson.current = JSON.stringify(next);
     setLists(next);
   }, [reel]);
