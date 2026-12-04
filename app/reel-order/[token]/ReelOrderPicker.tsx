@@ -20,9 +20,9 @@ function useMedia(query: string, server: boolean) {
 
 // Touch screens drag by the grip only, so a swipe on the card still scrolls
 // (Motion docs: useDragControls + dragListener={false} + touch-action: none on the handle).
-function ReelCard({ id, index, title, media, active, touch, dropClass, onSelect, onRemove, onDragging, onSpot }: {
+function ReelCard({ id, index, title, media, active, touch, dropClass, onSelect, onRemove, onDragging }: {
   id: string; index: number; title?: string; media: string; active: boolean; touch: boolean; dropClass: string;
-  onSelect: () => void; onRemove: () => void; onDragging: (on: boolean) => void; onSpot: (typed: string) => void;
+  onSelect: () => void; onRemove: () => void; onDragging: (on: boolean) => void;
 }) {
   const controls = useDragControls();
   const dragged = useRef(false);
@@ -38,18 +38,7 @@ function ReelCard({ id, index, title, media, active, touch, dropClass, onSelect,
       whileDrag={{ scale: 1.04, zIndex: 5 }}
     >
       <img src={`${media}/${id}.jpg`} alt="" draggable={false} />
-      {/* Type a new spot number and press Enter (or click away) to move the play there. */}
-      <input
-        key={index}
-        className={styles.spot}
-        defaultValue={index + 1}
-        inputMode="numeric"
-        aria-label={`Spot for ${title}. Type a number to move it.`}
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={(e) => { e.stopPropagation(); e.currentTarget.select(); }}
-        onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { e.currentTarget.value = String(index + 1); e.currentTarget.blur(); } }}
-        onBlur={(e) => { const typed = e.currentTarget.value; e.currentTarget.value = String(index + 1); onSpot(typed); }}
-      />
+      <b>{index + 1}</b>
       <span>{title}</span>
       {touch && <span className={styles.grip} aria-hidden onPointerDown={(e) => controls.start(e)}>⠿</span>}
       <button className={styles.remove} aria-label={`Take out ${title}`} title="Take out (Delete key)" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onRemove(); }}>×</button>
@@ -63,7 +52,7 @@ const KEYS: [string[], string][] = [
   [["Delete"], "Take out the play you picked"],
   [["R"], "In the take-out box: move it to more plays"],
   [["D"], "In the take-out box: delete it"],
-  [["Enter"], "Move the play you picked: type a spot, then Enter"],
+  [["Enter"], "Move the play you picked: type its new spot, then Enter"],
   [["?"], "Show this list"],
 ];
 
@@ -90,7 +79,7 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
   }, []);
   const closeTour = useCallback(() => { setTouring(false); try { localStorage.setItem(tourKey, "1"); } catch {} }, []);
   const tourSteps: TourStep[] = [
-    { target: "[data-tour=reel]", title: "Set the order", text: touch ? "Hold ⠿ on a play and drag it up or down. Tap a play to watch it." : "Drag a play left or right to move it. Click a play to watch it." },
+    { target: "[data-tour=reel]", title: "Set the order", text: touch ? "Hold ⠿ on a play and drag it up or down, or tap the number by the title and type a new spot. Tap a play to watch it." : "Drag a play left or right, or click the number by the title and type a new spot. Click a play to watch it." },
     { target: "[data-tour=add]", title: "Add more plays", text: "More plays are here. Open it to add one to your reel or trash it." },
     { target: "[data-tour=send]", title: "Send it to Jerami", text: "Every move saves for everyone with this link. Press this to tell Jerami it is done." },
   ];
@@ -177,13 +166,7 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
   const dialog = useRef<HTMLDialogElement>(null);
   const [asking, setAsking] = useState<string | null>(null);
   const help = useRef<HTMLDialogElement>(null);
-  const moveBox = useRef<HTMLDialogElement>(null);
-  const [moving, setMoving] = useState<string | null>(null);
-  useEffect(() => {
-    const d = moveBox.current;
-    if (moving && d && !d.open) d.showModal();
-    if (!moving && d?.open) d.close();
-  }, [moving]);
+  const spotBox = useRef<HTMLInputElement>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   useEffect(() => {
     const d = help.current;
@@ -214,12 +197,12 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
       const t = e.target;
       const typing = t instanceof HTMLElement && (t.isContentEditable || t.matches("textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=button])"));
       const onButton = t instanceof HTMLElement && !!t.closest("button, a, summary");
-      const action = pageKey(e, { typing, onButton, busy: touring || !!asking || !!moving, helpOpen });
+      const action = pageKey(e, { typing, onButton, busy: touring || !!asking, helpOpen });
       if (!action) return;
       e.preventDefault();
       if (action === "help") { setHelpOpen((open) => !open); return; }
       if (action === "takeOut") { if (lists.timeline.includes(current)) setAsking(current); return; }
-      if (action === "move") { if (lists.timeline.includes(current)) setMoving(current); return; }
+      if (action === "move") { spotBox.current?.focus(); return; }
       e.stopPropagation();
       const v = video.current;
       if (!v || e.repeat) return;
@@ -230,7 +213,7 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
     }
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [touring, asking, moving, helpOpen, current, lists.timeline]);
+  }, [touring, asking, helpOpen, current, lists.timeline]);
 
   function dropIndex(event: DragEvent) {
     const cards = [...(strip.current?.children ?? [])] as HTMLElement[];
@@ -262,7 +245,7 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
       <header className={styles.top}>
         <div>
           <h1>{reel.athlete} highlight order</h1>
-          <p>Drag the plays into the order you want. Or pick a play, press Enter and type its new spot.</p>
+          <p>Drag the plays into the order you want. Or click the number by the title and type a new spot.</p>
           {saving === "error" && <p className={styles.saveState} role="status">Not saved. Check your connection.</p>}
         </div>
         <div className={styles.topActions}>
@@ -277,7 +260,24 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
       <main className={`${styles.main} ${panelOpen ? styles.mainOpen : ""}`}>
         <section className={styles.player} aria-label="Selected play">
           <div className={styles.playerHead}>
-            <h2>{spot >= 0 ? `${spot + 1}. ` : ""}{titles.get(current)}</h2>
+            <h2>
+              {/* The picked play's spot. Click it (or press Enter), type a new spot, press Enter. */}
+              {spot >= 0 && (
+                <input
+                  ref={spotBox}
+                  key={`${current}-${spot}`}
+                  className={styles.titleSpot}
+                  defaultValue={spot + 1}
+                  inputMode="numeric"
+                  title="Type a new spot and press Enter"
+                  aria-label={`Spot ${spot + 1} of ${lists.timeline.length}. Type a new spot and press Enter to move this play.`}
+                  onFocus={(e) => e.currentTarget.select()}
+                  onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { e.currentTarget.value = String(spot + 1); e.currentTarget.blur(); } }}
+                  onBlur={(e) => { const typed = e.currentTarget.value; e.currentTarget.value = String(spot + 1); setLists((prev) => ({ ...prev, timeline: moveToSpot(prev.timeline, current, typed) })); }}
+                />
+              )}
+              {titles.get(current)}
+            </h2>
             {!touch && <button className={styles.keysButton} onClick={() => setHelpOpen(true)}>Keyboard shortcuts <kbd>?</kbd></button>}
             <label className={styles.toggle}>
               <input type="checkbox" checked={playNext} onChange={(e) => setPlayNext(e.target.checked)} /> Play the next one when it ends
@@ -361,7 +361,6 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
               onSelect={() => { setCurrent(id); if (!wide) window.scrollTo({ top: 0, behavior: "smooth" }); }}
               onRemove={() => setAsking(id)}
               onDragging={setDragging}
-              onSpot={(typed) => setLists((prev) => ({ ...prev, timeline: moveToSpot(prev.timeline, id, typed) }))}
             />
           ))}
         </Reorder.Group>
@@ -382,28 +381,6 @@ export default function ReelOrderPicker({ reel, token, media, saved }: { reel: R
           <button className={styles.danger} onClick={() => takeOut("trashed")}>Delete{!touch && <kbd>D</kbd>}</button>
           <button onClick={() => setAsking(null)}>Cancel{!touch && <kbd>Esc</kbd>}</button>
         </div>
-      </dialog>
-      <dialog
-        ref={moveBox}
-        className={styles.dialog}
-        aria-labelledby="move-title"
-        onClose={() => setMoving(null)}
-        onClick={(e) => { if (e.target === e.currentTarget) setMoving(null); }}
-      >
-        <h2 id="move-title">Move this play</h2>
-        <p>{moving ? `${titles.get(moving)} is at spot ${lists.timeline.indexOf(moving) + 1} of ${lists.timeline.length}.` : ""}</p>
-        <form
-          className={styles.moveForm}
-          onSubmit={(e) => {
-            e.preventDefault();
-            const typed = String(new FormData(e.currentTarget).get("spot") ?? "");
-            if (moving) setLists((prev) => ({ ...prev, timeline: moveToSpot(prev.timeline, moving, typed) }));
-            setMoving(null);
-          }}
-        >
-          {moving && <input key={moving} name="spot" autoFocus inputMode="numeric" autoComplete="off" aria-label="New spot number" placeholder="Spot number" />}
-          <button type="submit">Move<kbd>Enter</kbd></button>
-        </form>
       </dialog>
       <dialog
         ref={help}
