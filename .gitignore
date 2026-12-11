@@ -48,7 +48,9 @@ yarn-error.log*
 pnpm-debug.log*
 *.log
 *.profraw
-.claude/
+.claude/*
+!.claude/settings.json
+!.claude/skills/
 playwright-report
 test-results
 blob-report
